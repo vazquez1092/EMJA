@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="es-AR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMJA | Escuela de Música de Junín de los Andes</title>
+    <meta name="description" content="Escuela de Música de Junín de los Andes (EMJA), Neuquén, Patagonia Argentina. Formación musical pública y gratuita: Plan 668 (Niños de 6 a 12 años), Plan F.O.B.A.M. (+13 años), Orquesta Folklórica y Coro Institucional.">
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Configuración de Paleta Institucional EMJA -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        emja: {
+                            navy: '#0F2942',      // Azul marino profundo institucional
+                            navyLight: '#163A5F', // Azul marino medio
+                            blue: '#1E6091',      // Azul institucional
+                            sky: '#2B8CBE',       // Celeste patagónico
+                            gold: '#D99B26',      // Dorado/ámbar instrumentos de bronce
+                            amber: '#F4B942',     // Ámbar luminoso
+                            surface: '#F8FAFC',   // Fondo claro limpio
+                        }
+                    },
+                    animation: {
+                        'wave-slow': 'wavePulse 4s ease-in-out infinite',
+                        'float': 'floatSlow 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        wavePulse: {
+                            '0%, 100%': { transform: 'scaleY(0.6)' },
+                            '50%': { transform: 'scaleY(1.2)' },
+                        },
+                        floatSlow: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados para textura de pentagrama, teclado interactivo y micro-interacciones */
+        .staff-bg {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 14px,
+                rgba(43, 140, 190, 0.08) 14px,
+                rgba(43, 140, 190, 0.08) 15px
+            );
+        }
+
+        .staff-bg-dark {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 16px,
+                rgba(255, 255, 255, 0.06) 16px,
+                rgba(255, 255, 255, 0.06) 17px
+            );
+        }
+
+        /* Teclas del sintetizador interactivo */
+        .piano-key-white {
+            transition: all 0.08s ease;
+            box-shadow: 0 4px 0 #cbd5e1, 0 6px 12px rgba(15, 41, 66, 0.12);
+        }
+        .piano-key-white:active, .piano-key-white.active-key {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #cbd5e1, 0 2px 4px rgba(15, 41, 66, 0.15);
+            background-color: #FEF3C7;
+        }
+
+        .piano-key-black {
+            transition: all 0.08s ease;
+            box-shadow: 0 4px 0 #091929, 0 6px 10px rgba(0, 0, 0, 0.35);
+        }
+        .piano-key-black:active, .piano-key-black.active-key {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #091929;
+            background: linear-gradient(to bottom, #D99B26, #b47b16);
+        }
+
+        /* Barra equalizer animada */
+        .eq-bar {
+            transform-origin: bottom;
+            animation: eqBounce 1.4s ease-in-out infinite;
+        }
+        @keyframes eqBounce {
+            0%, 100% { transform: scaleY(0.35); }
+            50% { transform: scaleY(1); }
+        }
+
+        /* Estilos de impresión para comprobante de pre-inscripción */
+        @media print {
+            body * { visibility: hidden; }
+            #comprobante-modal, #comprobante-modal * { visibility: visible; }
+            #comprobante-modal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-emja-surface text-slate-800 font-sans antialiased selection:bg-emja-gold selection:text-emja-navy overflow-x-hidden">
+
+    <!-- ==================== BARRA DE NAVEGACIÓN STICKY ==================== -->
+    <header id="navbar" class="sticky top-0 z-50 bg-emja-navy/95 backdrop-blur-md border-b border-white/10 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- LOGO INSTITUCIONAL EMJA (Arriba a la izquierda) -->
+                <!-- Nota: Si agregás un archivo 'logo.png' en tu repositorio, el <img> lo cargará automáticamente y usará el emblema SVG como respaldo -->
+                <a href="#inicio" class="flex items-center gap-3.5 group focus:outline-none">
+                    <div class="relative flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-emja-blue to-emja-navyLight border border-emja-sky/40 shadow-lg group-hover:border-emja-amber transition-all overflow-hidden">
+                        <img src="logo.png" alt="Logo EMJA" class="w-full h-full object-contain p-1 hidden" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');" onerror="this.classList.add('hidden');">
+                        <!-- Emblema SVG Institucional EMJA: Montaña Lanín + Clave de Sol / Ondas Sonoras -->
+                        <svg viewBox="0 0 64 64" class="w-10 h-10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Emblema Escuela de Música de Junín de los Andes">
+                            <circle cx="32" cy="32" r="28" stroke="#2B8CBE" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.6"/>
+                            <path d="M8 44L23 23L31 33L42 18L56 44H8Z" fill="#1E6091" fill-opacity="0.55"/>
+                            <path d="M42 18L37 25L40 26L42 23.5L44.5 26.5L47 25L42 18Z" fill="#F8FAFC"/>
+                            <path d="M10 46C22 41 42 41 54 46" stroke="#F4B942" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M13 50.5C24 46.5 40 46.5 51 50.5" stroke="#2B8CBE" stroke-width="1.6" stroke-linecap="round"/>
+                            <path d="M33 14V37.5C33 40.5 30.2 42.5 27.3 42.5C24.4 42.5 22.5 40.6 22.5 38.2C22.5 35.8 24.6 34 27.5 34C28.7 34 29.8 34.3 30.6 34.8V19.5L41 16.5V22L33 24.2" stroke="#F4B942" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-display font-extrabold text-xl tracking-tight text-white group-hover:text-emja-amber transition-colors">EMJA</span>
+                            <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-emja-gold/20 text-emja-amber rounded border border-emja-gold/30">Neuquén</span>
+                        </div>
+                        <span class="text-xs text-slate-300 font-medium leading-tight">Escuela de Música · Junín de los Andes</span>
+                    </div>
+                </a>
+
+                <!-- Navegación Desktop -->
+                <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-200">
+                    <a href="#inicio" class="hover:text-emja-amber transition-colors py-2">Inicio</a>
+                    <a href="#oferta" class="hover:text-emja-amber transition-colors py-2">Oferta Académica</a>
+                    <a href="#estudiantes" class="hover:text-emja-amber transition-colors py-2 inline-flex items-center gap-1.5 text-emja-amber font-semibold">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>Estudiantes</span>
+                    </a>
+                    <a href="#inscripciones" class="hover:text-emja-amber transition-colors py-2">Inscripciones</a>
+                    <a href="#institucional" class="hover:text-emja-amber transition-colors py-2">Institucional</a>
+                    <a href="#novedades" class="hover:text-emja-amber transition-colors py-2">Novedades</a>
+                    <a href="#contacto" class="hover:text-emja-amber transition-colors py-2">Contacto</a>
+                </nav>
+
+                <!-- Botón CTA Desktop & Menú Móvil -->
+                <div class="flex items-center gap-3">
+                    <a href="#inscripciones" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emja-gold to-emja-amber text-emja-navy font-bold text-sm shadow-md hover:shadow-emja-gold/30 hover:brightness-105 transition-all">
+                        <i class="fa-solid fa-file-signature"></i>
+                        <span>Pre-Inscripción</span>
+                    </a>
+                    <button id="mobile-menu-btn" type="button" class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 focus:outline-none" aria-label="Abrir menú principal" aria-expanded="false">
+                        <i class="fa-solid fa-bars text-xl" id="mobile-menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú Desplegable Móvil -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-emja-navyLight border-t border-white/10 px-4 pt-3 pb-6 space-y-2 shadow-2xl">
+            <a href="#inicio" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-white hover:bg-white/10">Inicio</a>
+            <a href="#oferta" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-white hover:bg-white/10">Oferta Académica y Planes</a>
+            <a href="#estudiantes" class="mobile-link block px-4 py-3 rounded-xl text-base font-bold text-emja-amber bg-white/5 hover:bg-white/10">
+                <i class="fa-solid fa-graduation-cap mr-2"></i>Portal Estudiantes: Notas y Correlatividades
+            </a>
+            <a href="#inscripciones" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-white hover:bg-white/10">Inscripciones y Requisitos</a>
+            <a href="#institucional" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-white hover:bg-white/10">Sobre la EMJA</a>
+            <a href="#novedades" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-white hover:bg-white/10">Novedades y Agenda</a>
+            <a href="#contacto" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-white hover:bg-white/10">Ubicación y Contacto</a>
+            <div class="pt-3">
+                <a href="#inscripciones" class="mobile-link flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-xl bg-emja-amber text-emja-navy font-bold text-base shadow-lg">
+                    <i class="fa-solid fa-music"></i>
+                    <span>Completar Pre-Inscripción Online</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="inicio" class="relative bg-gradient-to-br from-emja-navy via-emja-navyLight to-[#0B1E33] text-white overflow-hidden staff-bg-dark">
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-emja-sky/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-10 w-80 h-80 bg-emja-gold/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Columna Texto Hero -->
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-emja-amber text-xs sm:text-sm font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-emja-amber animate-ping"></span>
+                        <span>Educación Artística Pública y Gratuita · Consejo Provincial de Educación</span>
+                    </div>
+
+                    <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[3.4rem] leading-[1.12] tracking-tight">
+                        Formación musical pública y artística en el corazón de la <span class="text-transparent bg-clip-text bg-gradient-to-r from-emja-amber via-amber-300 to-emja-sky">Patagonia</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        En la <strong class="text-white">Escuela de Música de Junín de los Andes (EMJA)</strong> acompañamos vocaciones musicales desde la infancia con el <strong class="text-white">Plan 668 (Niños/as de 6 a 12 años)</strong> y la <strong class="text-white">Formación Básica en Música – F.O.B.A.M. (+13 años)</strong> en sus tres orientaciones: <strong class="text-white">Plan 530 (Instrumento)</strong>, <strong class="text-white">Plan 532 (Canto Académico)</strong> y <strong class="text-white">Plan 533 (Canto Popular)</strong>, junto a nuestra <strong class="text-white">Orquesta Folklórica</strong> y el <strong class="text-white">Coro Institucional</strong>.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#oferta" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-gradient-to-r from-emja-gold to-emja-amber text-emja-navy font-bold text-base shadow-xl shadow-emja-gold/20 hover:scale-[1.02] transition-all">
+                            <i class="fa-solid fa-guitar"></i>
+                            <span>Explorar Planes y Extracurriculares</span>
+                        </a>
+                        <a href="#estudiantes" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-semibold text-base border border-white/20 backdrop-blur-sm transition-all">
+                            <i class="fa-solid fa-graduation-cap text-emja-amber"></i>
+                            <span>Notas y Correlatividades</span>
+                        </a>
+                    </div>
+
+                    <!-- Indicadores rápidos -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10 max-w-lg mx-auto lg:mx-0">
+                        <div>
+                            <p class="font-display font-extrabold text-2xl sm:text-3xl text-emja-amber">4 Planes</p>
+                            <p class="text-xs sm:text-sm text-slate-300">668 · 530 · 532 · 533</p>
+                        </div>
+                        <div>
+                            <p class="font-display font-extrabold text-2xl sm:text-3xl text-emja-sky">100%</p>
+                            <p class="text-xs sm:text-sm text-slate-300">Pública y Gratuita</p>
+                        </div>
+                        <div>
+                            <p class="font-display font-extrabold text-2xl sm:text-3xl text-white">6 a +99</p>
+                            <p class="text-xs sm:text-sm text-slate-300">Años de Edad</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Visual Musical Interactivo -->
+                <div class="lg:col-span-5">
+                    <div class="relative bg-white/5 border border-white/15 rounded-3xl p-6 sm:p-8 backdrop-blur-md shadow-2xl animate-float">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-emja-gold/20 border border-emja-gold/40 flex items-center justify-center text-emja-amber">
+                                    <i class="fa-solid fa-wave-square text-lg"></i>
+                                </div>
+                                <div>
+                                    <h2 class="font-display font-bold text-white text-base">Acorde Patagónico EMJA</h2>
+                                    <p class="text-xs text-slate-300">Escuchá nuestra armonía de bienvenida</p>
+                                </div>
+                            </div>
+                            <div class="flex items-end gap-1 h-7 px-2" aria-hidden="true">
+                                <span class="w-1.5 h-3 bg-emja-sky rounded-full eq-bar" style="animation-delay: 0.1s"></span>
+                                <span class="w-1.5 h-6 bg-emja-amber rounded-full eq-bar" style="animation-delay: 0.3s"></span>
+                                <span class="w-1.5 h-4 bg-emja-sky rounded-full eq-bar" style="animation-delay: 0.5s"></span>
+                                <span class="w-1.5 h-7 bg-emja-gold rounded-full eq-bar" style="animation-delay: 0.2s"></span>
+                                <span class="w-1.5 h-3 bg-emja-sky rounded-full eq-bar" style="animation-delay: 0.4s"></span>
+                            </div>
+                        </div>
+
+                        <div class="relative rounded-2xl bg-emja-navy/80 border border-white/10 p-5 mb-6 overflow-hidden">
+                            <svg viewBox="0 0 400 150" class="w-full h-36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="60" cy="28" r="1.5" fill="#F4B942" opacity="0.8"/>
+                                <circle cx="145" cy="18" r="1.2" fill="#FFFFFF" opacity="0.6"/>
+                                <circle cx="330" cy="25" r="1.8" fill="#2B8CBE" opacity="0.9"/>
+                                <path d="M0 130L85 62L145 102L245 28L335 98L400 72V150H0V130Z" fill="url(#mountainGrad)"/>
+                                <path d="M245 28L222 52L236 56L245 47L255 57L268 51L245 28Z" fill="#F8FAFC" opacity="0.9"/>
+                                <path d="M10 112C80 82 140 138 210 105C280 72 330 124 390 96" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/>
+                                <path d="M10 122C90 142 155 88 225 118C295 146 340 102 390 116" stroke="#2B8CBE" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"/>
+                                <defs>
+                                    <linearGradient id="mountainGrad" x1="200" y1="28" x2="200" y2="150" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#2B8CBE" stop-opacity="0.5"/>
+                                        <stop offset="1" stop-color="#0F2942" stop-opacity="0.95"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div class="flex items-center justify-between text-xs text-slate-300 mt-2">
+                                <span><i class="fa-solid fa-location-dot text-emja-amber mr-1"></i> Junín de los Andes, Neuquén</span>
+                                <span class="font-mono text-emja-sky">440 Hz · La Mayor</span>
+                            </div>
+                        </div>
+
+                        <button id="play-welcome-chord" type="button" class="w-full py-3.5 px-5 rounded-xl bg-emja-blue hover:bg-emja-sky text-white font-semibold text-sm flex items-center justify-center gap-2.5 transition-all shadow-lg cursor-pointer">
+                            <i class="fa-solid fa-volume-high text-emja-amber"></i>
+                            <span>Reproducir Arpegio Institucional</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="w-full overflow-hidden leading-none">
+            <svg viewBox="0 0 1440 54" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-8 sm:h-12 preserve-3d">
+                <path d="M0 24C240 54 480 0 720 24C960 48 1200 12 1440 30V54H0V24Z" fill="#F8FAFC"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- ==================== OFERTA ACADÉMICA Y PLANES DE ESTUDIO ==================== -->
+    <section id="oferta" class="py-16 sm:py-24 bg-emja-surface staff-bg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="text-center max-w-3xl mx-auto mb-12 space-y-4">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-emja-blue/10 text-emja-blue font-bold text-xs uppercase tracking-wider">
+                    Dirección General de Modalidad Artística · CPE Neuquén
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-emja-navy">
+                    Planes de Estudio y Extracurriculares
+                </h2>
+                <p class="text-slate-600 text-base sm:text-lg">
+                    Explorá de forma interactiva la estructura año por año del <strong class="text-emja-navy">Plan 668 (Niños/as)</strong> y de los planes <strong class="text-emja-navy">F.O.B.A.M. (530 Instrumento, 532 Canto Académico y 533 Canto Popular)</strong>, junto a nuestras actividades extracurriculares institucionales.
+                </p>
+            </div>
+
+            <!-- Filtros interactivos por categoría -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-10" role="tablist" aria-label="Filtrar oferta académica">
+                <button type="button" data-filter="todos" class="filter-btn active px-5 py-2.5 rounded-xl text-sm font-bold bg-emja-navy text-white shadow-md transition-all cursor-pointer">
+                    Todos
+                </button>
+                <button type="button" data-filter="plan668" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-emja-blue hover:text-emja-blue transition-all cursor-pointer">
+                    Plan 668 (Niños 6–12)
+                </button>
+                <button type="button" data-filter="fobam" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-emja-blue hover:text-emja-blue transition-all cursor-pointer">
+                    Planes F.O.B.A.M. (+13)
+                </button>
+                <button type="button" data-filter="extracurriculares" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-emja-blue hover:text-emja-blue transition-all cursor-pointer">
+                    Extracurriculares
+                </button>
+            </div>
+
+            <!-- Grilla de Oferta Académica -->
+            <div id="cursos-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Las tarjetas se inyectan vía JavaScript -->
+            </div>
+
+            <!-- Listado oficial de instrumentos disponibles por Plan -->
+            <div class="mt-14 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-display font-bold text-xl text-emja-navy">Instrumentos Disponibles por Plan de Estudio</h3>
+                        <p class="text-sm text-slate-500">Nómina oficial de cátedras instrumentales de la EMJA según el plan de estudios.</p>
+                    </div>
+                    <span class="inline-flex items-center gap-2 text-xs font-bold text-emja-blue bg-emja-blue/10 px-3.5 py-2 rounded-xl self-start">
+                        <i class="fa-solid fa-circle-info"></i> Sujeto a disponibilidad de vacantes
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2 border-t border-slate-100">
+                    <!-- Instrumentos Plan 668 -->
+                    <div class="lg:col-span-4 bg-emja-surface rounded-2xl p-5 border border-slate-200/70">
+                        <p class="text-xs font-bold uppercase tracking-wider text-emja-blue mb-3">
+                            <i class="fa-solid fa-child-reaching mr-1"></i> Plan 668 · Niños/as (5 instrumentos)
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Violín</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Guitarra</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Piano</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Batería</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Percusión</span>
+                        </div>
+                    </div>
+
+                    <!-- Instrumentos Plan 530 FOBAM -->
+                    <div class="lg:col-span-8 bg-emja-surface rounded-2xl p-5 border border-slate-200/70">
+                        <p class="text-xs font-bold uppercase tracking-wider text-emja-navy mb-3">
+                            <i class="fa-solid fa-guitar text-emja-gold mr-1"></i> Plan 530 F.O.B.A.M. · Instrumento (16 cátedras)
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Bajo Eléctrico</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Batería</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Charango</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Clarinete</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Contrabajo</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Flauta Traversa</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Guitarra Académica</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Guitarra Popular</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Guitarra Eléctrica</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Percusión</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Piano</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Quena</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Saxo</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Sikus</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Violín</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold">Violoncello</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PORTAL DE ESTUDIANTES: NOTAS Y MAPA DE CORRELATIVIDADES ==================== -->
+    <section id="estudiantes" class="py-16 sm:py-24 bg-gradient-to-b from-emja-navy via-emja-navyLight to-emja-navy text-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-emja-sky/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-emja-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-3xl mx-auto mb-10 space-y-4">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emja-amber/20 border border-emja-amber/30 text-emja-amber font-bold text-xs uppercase tracking-wider">
+                    <i class="fa-solid fa-user-graduate"></i> Autogestión Estudiantil EMJA
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white">
+                    Portal de Estudiantes: Notas y Correlatividades
+                </h2>
+                <p class="text-slate-300 text-base sm:text-lg">
+                    Consultá tus calificaciones ingresando tu <strong class="text-white">número de DNI</strong> y visualizá en el <strong class="text-emja-amber">Mapa Interactivo de Correlatividades</strong> qué materias ya aprobaste y cuáles tenés habilitadas para seguir avanzando.
+                </p>
+            </div>
+
+            <!-- Pestañas internas de la sección Estudiantes -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-8" role="tablist">
+                <button type="button" id="tab-btn-notas" class="est-tab-btn px-6 py-3 rounded-2xl text-sm font-bold bg-emja-amber text-emja-navy shadow-lg transition-all cursor-pointer flex items-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Consultar Mis Notas por DNI</span>
+                </button>
+                <button type="button" id="tab-btn-mapa" class="est-tab-btn px-6 py-3 rounded-2xl text-sm font-semibold bg-white/10 text-white border border-white/15 hover:bg-white/15 transition-all cursor-pointer flex items-center gap-2">
+                    <i class="fa-solid fa-diagram-project text-emja-sky"></i>
+                    <span>Mapa Interactivo de Correlatividades</span>
+                </button>
+            </div>
+
+            <!-- PANEL 1: BUSCADOR DE NOTAS POR DNI -->
+            <div id="panel-notas" class="space-y-8">
+                <div class="max-w-2xl mx-auto bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-6 sm:p-8 shadow-xl">
+                    <form id="dni-search-form" class="space-y-4">
+                        <label for="dni-input" class="block text-xs font-bold uppercase tracking-wider text-emja-amber">
+                            Ingresá tu Número de DNI (sin puntos ni espacios)
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <div class="relative flex-1">
+                                <i class="fa-solid fa-id-card absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="text" id="dni-input" inputmode="numeric" pattern="[0-9]*" placeholder="Ej: 45123456" class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white text-emja-navy font-bold text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emja-amber">
+                            </div>
+                            <button type="submit" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emja-gold to-emja-amber text-emja-navy font-extrabold text-sm shadow-lg hover:brightness-105 transition-all cursor-pointer flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-search"></i>
+                                <span>Buscar Notas</span>
+                            </button>
+                        </div>
+
+                        <!-- DNIs de demostración para probar el sistema -->
+                        <div class="pt-2 flex flex-wrap items-center gap-2 text-xs text-slate-300">
+                            <span class="text-slate-400">Ejemplos de prueba:</span>
+                            <button type="button" data-demo-dni="45123456" class="demo-dni-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-emja-sky/30 text-white font-mono transition-colors cursor-pointer">45123456 (Plan 530)</button>
+                            <button type="button" data-demo-dni="38987654" class="demo-dni-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-emja-sky/30 text-white font-mono transition-colors cursor-pointer">38987654 (Plan 533)</button>
+                            <button type="button" data-demo-dni="52345678" class="demo-dni-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-emja-sky/30 text-white font-mono transition-colors cursor-pointer">52345678 (Plan 668)</button>
+                        </div>
+                    </form>
+
+                    <div id="dni-search-feedback" class="hidden mt-4 p-3.5 rounded-2xl bg-red-500/20 border border-red-400/40 text-red-200 text-sm"></div>
+                </div>
+
+                <!-- Resultado de la búsqueda del estudiante -->
+                <div id="student-result-card" class="hidden bg-white text-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-6">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+                        <div class="flex items-start sm:items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-emja-navy text-emja-amber flex items-center justify-center font-display font-extrabold text-xl shrink-0">
+                                <i class="fa-solid fa-user-check"></i>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 id="st-nombre" class="font-display font-extrabold text-xl sm:text-2xl text-emja-navy"></h3>
+                                    <span id="st-dni-badge" class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-mono text-xs font-bold"></span>
+                                </div>
+                                <p id="st-plan-info" class="text-sm font-semibold text-emja-blue mt-0.5"></p>
+                                <p id="st-especialidad" class="text-xs text-slate-500 mt-0.5"></p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="bg-emja-surface px-4 py-2.5 rounded-2xl border border-slate-200 text-center">
+                                <p class="text-[11px] font-bold uppercase text-slate-400">Avance del Plan</p>
+                                <p id="st-progreso-texto" class="font-display font-extrabold text-lg text-emja-navy">0%</p>
+                            </div>
+                            <button type="button" id="ver-en-mapa-btn" class="px-5 py-3 rounded-2xl bg-emja-navy hover:bg-emja-blue text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer flex items-center gap-2">
+                                <i class="fa-solid fa-diagram-project text-emja-amber"></i>
+                                <span>Ver en Mapa de Correlatividades</span>
+                            </button>
+                            <button type="button" id="limpiar-estudiante-btn" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all cursor-pointer">
+                                Cerrar sesión DNI
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Resumen rápido: Materias Habilitadas para cursar ahora -->
+                    <div id="st-proximas-box" class="bg-sky-50 border border-sky-200 rounded-2xl p-4 sm:p-5">
+                        <h4 class="font-display font-bold text-sm sm:text-base text-emja-navy flex items-center gap-2 mb-2.5">
+                            <i class="fa-solid fa-unlock-keyhole text-emja-blue"></i>
+                            <span>Materias habilitadas para cursar y seguir avanzando:</span>
+                        </h4>
+                        <div id="st-proximas-list" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- Tabla de Calificaciones e Historial Académico -->
+                    <div>
+                        <h4 class="font-display font-bold text-base text-emja-navy mb-3">Detalle de Calificaciones y Estado por Materia</h4>
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-emja-navy text-white text-xs uppercase tracking-wider">
+                                        <th class="py-3.5 px-4">Año</th>
+                                        <th class="py-3.5 px-4">Espacio Curricular</th>
+                                        <th class="py-3.5 px-4">Estado</th>
+                                        <th class="py-3.5 px-4 text-center">Nota Final</th>
+                                        <th class="py-3.5 px-4">Ciclo / Obs.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="st-notas-tbody" class="divide-y divide-slate-200 bg-white">
+                                    <!-- Filas inyectadas por JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 2: MAPA INTERACTIVO DE CORRELATIVIDADES -->
+            <div id="panel-mapa" class="hidden space-y-6">
+                <div class="bg-white text-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl border border-slate-200 space-y-6">
+                    
+                    <!-- Barra superior de controles del mapa -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+                        <div>
+                            <h3 class="font-display font-extrabold text-xl text-emja-navy">Mapa Interactivo de Correlatividades</h3>
+                            <p id="mapa-subtitulo" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                                Seleccioná un plan de estudios o hacé clic sobre cualquier materia para ver sus correlativas anteriores y posteriores.
+                            </p>
+                        </div>
+
+                        <!-- Selector de Plan en el Mapa -->
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" data-map-plan="plan-668" class="map-plan-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emja-blue/10 cursor-pointer">Plan 668 (Niños)</button>
+                            <button type="button" data-map-plan="plan-530" class="map-plan-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emja-navy text-emja-amber shadow cursor-pointer">Plan 530 (Instrumento)</button>
+                            <button type="button" data-map-plan="plan-532" class="map-plan-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emja-blue/10 cursor-pointer">Plan 532 (Canto Acad.)</button>
+                            <button type="button" data-map-plan="plan-533" class="map-plan-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emja-blue/10 cursor-pointer">Plan 533 (Canto Pop.)</button>
+                        </div>
+                    </div>
+
+                    <!-- Banner de estudiante activo en el mapa (si hay DNI cargado) -->
+                    <div id="mapa-student-banner" class="hidden flex-col sm:flex-row sm:items-center justify-between gap-3 bg-emja-navy text-white px-5 py-3.5 rounded-2xl">
+                        <div class="flex items-center gap-3 text-sm">
+                            <i class="fa-solid fa-user-check text-emja-amber"></i>
+                            <span id="mapa-student-banner-text"></span>
+                        </div>
+                        <button type="button" id="mapa-clear-student-btn" class="text-xs font-bold text-emja-amber hover:underline self-start sm:self-auto cursor-pointer">
+                            Ver mapa general sin DNI
+                        </button>
+                    </div>
+
+                    <!-- Leyenda de estados -->
+                    <div class="flex flex-wrap items-center gap-4 text-xs font-semibold bg-emja-surface p-3.5 rounded-2xl border border-slate-200/80">
+                        <span class="text-slate-500 uppercase tracking-wider font-bold">Referencias:</span>
+                        <span class="inline-flex items-center gap-1.5 text-emerald-700">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span> Aprobada
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-amber-700">
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span> En Curso
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-emja-blue">
+                            <span class="w-3 h-3 rounded-full bg-emja-sky ring-2 ring-emja-sky/30"></span> Habilitada para cursar (Siguiente paso)
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-slate-500">
+                            <span class="w-3 h-3 rounded-full bg-slate-300"></span> Pendiente (Requiere correlativa)
+                        </span>
+                    </div>
+
+                    <!-- Panel de detalle al seleccionar una materia del mapa -->
+                    <div id="mapa-detalle-materia" class="hidden bg-amber-50/70 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-2">
+                    </div>
+
+                    <!-- Contenedor horizontal desplazable del Mapa Curricular con flechas SVG -->
+                    <div class="relative overflow-x-auto pb-4" id="mapa-scroll-wrapper">
+                        <div id="mapa-canvas-container" class="relative min-w-[980px] grid gap-4 p-2">
+                            <svg id="mapa-svg-lines" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PROCESO DE INSCRIPCIÓN Y PRE-INSCRIPCIÓN ONLINE ==================== -->
+    <section id="inscripciones" class="py-16 sm:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14 space-y-4">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-emja-gold/15 text-emja-navy font-bold text-xs uppercase tracking-wider">
+                    Ingreso e Inscripciones
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-emja-navy">
+                    ¿Cómo inscribirte en la EMJA?
+                </h2>
+                <p class="text-slate-600 text-base sm:text-lg">
+                    El ingreso no requiere conocimientos musicales previos para los niveles iniciales. Seguí estos pasos y completá tu solicitud de pre-inscripción online.
+                </p>
+            </div>
+
+            <!-- 4 Pasos de Inscripción -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-14">
+                <div class="bg-emja-surface rounded-2xl p-6 border border-slate-200/80 relative">
+                    <span class="w-10 h-10 rounded-xl bg-emja-navy text-emja-amber font-display font-extrabold flex items-center justify-center text-lg mb-4">1</span>
+                    <h3 class="font-display font-bold text-lg text-emja-navy mb-2">Elegí tu Plan o Actividad</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Seleccioná según tu edad: Plan 668 (6 a 12 años / 1° a 7° grado), Plan F.O.B.A.M. (+13 años / desde 1° año secundario), Orquesta Folklórica o Coro Institucional.</p>
+                </div>
+                <div class="bg-emja-surface rounded-2xl p-6 border border-slate-200/80 relative">
+                    <span class="w-10 h-10 rounded-xl bg-emja-blue text-white font-display font-extrabold flex items-center justify-center text-lg mb-4">2</span>
+                    <h3 class="font-display font-bold text-lg text-emja-navy mb-2">Pre-Inscripción Online</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Completá el formulario digital en esta página y descargá o imprimí tu comprobante con código de solicitud.</p>
+                </div>
+                <div class="bg-emja-surface rounded-2xl p-6 border border-slate-200/80 relative">
+                    <span class="w-10 h-10 rounded-xl bg-emja-sky text-white font-display font-extrabold flex items-center justify-center text-lg mb-4">3</span>
+                    <h3 class="font-display font-bold text-lg text-emja-navy mb-2">Documentación y Charla</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Acercate a Secretaría con la documentación requerida y participá de la entrevista de orientación o nivelación.</p>
+                </div>
+                <div class="bg-emja-surface rounded-2xl p-6 border border-slate-200/80 relative">
+                    <span class="w-10 h-10 rounded-xl bg-emja-gold text-emja-navy font-display font-extrabold flex items-center justify-center text-lg mb-4">4</span>
+                    <h3 class="font-display font-bold text-lg text-emja-navy mb-2">Asignación y Cursada</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Confirmamos horarios de instrumento, lenguaje musical y práctica de conjunto para comenzar a hacer música.</p>
+                </div>
+            </div>
+
+            <!-- Contenedor Dividido: Documentación Necesaria + Formulario Interactivo -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Requisitos y Documentación -->
+                <div class="lg:col-span-5 bg-emja-navy text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+                    <div>
+                        <h3 class="font-display font-bold text-2xl text-white mb-2">Documentación Requerida</h3>
+                        <p class="text-sm text-slate-300">Para formalizar tu legajo de estudiante en la sede de Junín de los Andes deberás presentar en folio oficio:</p>
+                    </div>
+
+                    <ul class="space-y-4 text-sm">
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-circle-check text-emja-amber mt-1"></i>
+                            <span><strong class="text-white">Fotocopia del DNI</strong> (ambos lados) del estudiante y de madre/padre/tutor en caso de ser menor de 18 años.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-circle-check text-emja-amber mt-1"></i>
+                            <span><strong class="text-white">Certificado de Aptitud Física / Salud</strong> expedido por hospital público o médico matriculado.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-circle-check text-emja-amber mt-1"></i>
+                            <span><strong class="text-white">Ficha de Inscripción Institucional</strong> completa (podés generar el comprobante aquí mismo).</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-circle-check text-emja-amber mt-1"></i>
+                            <span><strong class="text-white">Acreditación Escolar según Plan:</strong> Constancia de alumno/a regular de primaria (1° a 7° grado para Plan 668) o secundaria (desde 1° año para Plan F.O.B.A.M., en caso de corresponder por edad).</span>
+                        </li>
+                    </ul>
+
+                    <div class="p-4 rounded-2xl bg-white/10 border border-white/15 text-xs text-slate-200 space-y-1.5">
+                        <p class="font-bold text-emja-amber uppercase tracking-wider"><i class="fa-solid fa-hand-holding-heart mr-1"></i> Instrumentos en préstamo</p>
+                        <p>La EMJA cuenta con instrumentos institucionales disponibles para estudiantes que aún no posean instrumento propio durante sus primeras etapas de estudio.</p>
+                    </div>
+                </div>
+
+                <!-- Formulario de Pre-Inscripción / Consulta -->
+                <div class="lg:col-span-7 bg-emja-surface rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <h3 class="font-display font-bold text-2xl text-emja-navy mb-1">Solicitud de Pre-Inscripción Online</h3>
+                    <p class="text-sm text-slate-600 mb-6">Completá tus datos para generar tu comprobante de pre-inscripción o enviar tu consulta directa.</p>
+
+                    <form id="preinscripcion-form" class="space-y-4" novalidate>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="nombre" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nombre y Apellido *</label>
+                                <input type="text" id="nombre" name="nombre" required placeholder="Ej: Lucía Nahuelpán" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-emja-blue focus:ring-2 focus:ring-emja-blue/20">
+                            </div>
+                            <div>
+                                <label for="dni" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">DNI *</label>
+                                <input type="text" id="dni" name="dni" required placeholder="Ej: 42.345.678" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-emja-blue focus:ring-2 focus:ring-emja-blue/20">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label for="edad" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Edad *</label>
+                                <input type="number" id="edad" name="edad" min="6" max="120" required placeholder="Ej: 15" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-emja-blue focus:ring-2 focus:ring-emja-blue/20">
+                            </div>
+                            <div>
+                                <label for="telefono" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Teléfono / WhatsApp *</label>
+                                <input type="tel" id="telefono" name="telefono" required placeholder="Ej: 2972 41-XXXX" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-emja-blue focus:ring-2 focus:ring-emja-blue/20">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Correo Electrónico *</label>
+                                <input type="email" id="email" name="email" required placeholder="ejemplo@correo.com" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-emja-blue focus:ring-2 focus:ring-emja-blue/20">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="trayecto" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Plan o Actividad Extracurricular *</label>
+                                <select id="trayecto" name="trayecto" required class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-emja-blue focus:ring-2 focus:ring-emja-blue/20">
+                                    <option value="">Seleccioná una opción...</option>
+                                    <option value="Plan 668 – Niños/as (6 a 12 años / 1° a 7° grado)">Plan 668 – Niños/as (6 a 12 años / 1° a 7° grado)</option>
+                                    <option value="Plan 530 – F.O.B.A.M. Instrumento (+13 años / desde 1° año secundario)">Plan 530 – F.O.B.A.M. Instrumento (+13 años / desde 1° año secundario)</option>
+                                    <option value="Plan 532 – F.O.B.A.M. Canto Académico (+13 años / desde 1° año secundario)">Plan 532 – F.O.B.A.M. Canto Académico (+13 años / desde 1° año secundario)</option>
+                                    <option value="Plan 533 – F.O.B.A.M. Canto Popular (+13 años / desde 1° año secundario)">Plan 533 – F.O.B.A.M. Canto Popular (+13 años / desde 1° año secundario)</option>
+                                    <option value="Actividad Extracurricular: Orquesta Folklórica Institucional">Actividad Extracurricular: Orquesta Folklórica Institucional</option>
+                                    <option value="Actividad Extracurricular: Coro Institucional">Actividad Extracurricular: Coro Institucional</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="instrumento" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Instrumento / Especialidad *</label>
+                                <select id="instrumento" name="instrumento" required class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-emja-blue focus:ring-2 focus:ring-emja-blue/20">
+                                    <option value="">Elegí instrumento o especialidad...</option>
+                                    <optgroup label="Canto (Planes 532 y 533)">
+                                        <option value="Canto Académico (Plan 532)">Canto Académico (Plan 532)</option>
+                                        <option value="Canto Popular (Plan 533)">Canto Popular (Plan 533)</option>
+                                    </optgroup>
+                                    <optgroup label="Instrumentos Plan 668 (Niños) y Plan 530 (FOBAM)">
+                                        <option value="Violín">Violín</option>
+                                        <option value="Guitarra (Plan 668 / Académica / Popular)">Guitarra (Plan 668 / Académica / Popular)</option>
+                                        <option value="Guitarra Eléctrica (Plan 530)">Guitarra Eléctrica (Plan 530)</option>
+                                        <option value="Piano">Piano</option>
+                                        <option value="Batería">Batería</option>
+                                        <option value="Percusión">Percusión</option>
+                                        <option value="Bajo Eléctrico (Plan 530)">Bajo Eléctrico (Plan 530)</option>
+                                        <option value="Charango (Plan 530)">Charango (Plan 530)</option>
+                                        <option value="Clarinete (Plan 530)">Clarinete (Plan 530)</option>
+                                        <option value="Contrabajo (Plan 530)">Contrabajo (Plan 530)</option>
+                                        <option value="Flauta Traversa (Plan 530)">Flauta Traversa (Plan 530)</option>
+                                        <option value="Quena (Plan 530)">Quena (Plan 530)</option>
+                                        <option value="Saxo (Plan 530)">Saxo (Plan 530)</option>
+                                        <option value="Sikus (Plan 530)">Sikus (Plan 530)</option>
+                                        <option value="Violoncello (Plan 530)">Violoncello (Plan 530)</option>
+                                    </optgroup>
+                                    <optgroup label="Actividades Extracurriculares">
+                                        <option value="Orquesta Folklórica Institucional">Orquesta Folklórica Institucional</option>
+                                        <option value="Coro Institucional">Coro Institucional</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="turno" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Turno de Preferencia</label>
+                                <select id="turno" name="turno" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-emja-blue">
+                                    <option value="Turno Tarde (14:00 a 18:30 hs)">Turno Tarde (14:00 a 18:30 hs)</option>
+                                    <option value="Turno Vespertino (18:30 a 22:30 hs)">Turno Vespertino (18:30 a 22:30 hs)</option>
+                                    <option value="Turno Mañana (09:00 a 12:30 hs)">Turno Mañana (09:00 a 12:30 hs)</option>
+                                    <option value="Disponibilidad amplia">Disponibilidad amplia</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="experiencia" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Experiencia Musical Previa</label>
+                                <select id="experiencia" name="experiencia" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-emja-blue">
+                                    <option value="Sin conocimientos previos (Inicial)">Sin conocimientos previos (Inicial)</option>
+                                    <option value="Conocimientos básicos / autodidacta">Conocimientos básicos / autodidacta</option>
+                                    <option value="Estudios previos en otra escuela">Estudios previos en otra escuela</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="observaciones" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Consulta o aclaración adicional (opcional)</label>
+                            <textarea id="observaciones" name="observaciones" rows="2" placeholder="Ej: Disponibilidad horaria escolar, consulta sobre instrumento en préstamo..." class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-emja-blue"></textarea>
+                        </div>
+
+                        <div id="form-error" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"></div>
+
+                        <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                            <button type="submit" class="flex-1 py-3.5 px-6 rounded-xl bg-emja-navy hover:bg-emja-blue text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-file-circle-check text-emja-amber"></i>
+                                <span>Generar Comprobante de Pre-Inscripción</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SOBRE LA EMJA / INSTITUCIONAL ==================== -->
+    <section id="institucional" class="py-16 sm:py-24 bg-emja-surface border-y border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <div class="lg:col-span-6 space-y-6">
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-emja-blue/10 text-emja-blue font-bold text-xs uppercase tracking-wider">
+                        Identidad y Trayectoria
+                    </span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-emja-navy leading-tight">
+                        Un pilar cultural y educativo de Junín de los Andes
+                    </h2>
+                    <p class="text-slate-600 text-base leading-relaxed">
+                        La <strong>Escuela de Música de Junín de los Andes (EMJA)</strong> es una institución pública dependiente de la Dirección General de Modalidad Artística del Consejo Provincial de Educación de la Provincia del Neuquén. Desde su creación, garantiza el derecho social a la educación artística de calidad en la región cordillerana, otorgando la certificación oficial de terminación de estudios del <strong>Plan 668 (para niños y niñas de 6 a 12 años, de 1° a 7° grado de primaria)</strong> y de los tres trayectos del <strong>Plan F.O.B.A.M. – Formación Básica en Música (desde los 13 años o 1° año de secundaria hasta los +99 años)</strong>: <strong>Plan 530 (Instrumento)</strong>, <strong>Plan 532 (Canto Académico)</strong> y <strong>Plan 533 (Canto Popular)</strong>.
+                    </p>
+                    <p class="text-slate-600 text-base leading-relaxed">
+                        Complementando la formación curricular, la EMJA promueve el encuentro comunitario y artístico a través de sus dos actividades extracurriculares institucionales: la <strong>Orquesta Folklórica Institucional</strong> y el <strong>Coro Institucional</strong>, además de conciertos didácticos y muestras abiertas a toda la localidad.
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-4 pt-2">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <div class="w-10 h-10 rounded-xl bg-emja-gold/15 text-emja-gold flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-people-group text-lg"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-emja-navy text-base">Extracurriculares EMJA</h3>
+                            <p class="text-xs text-slate-500 mt-1">Orquesta Folklórica Institucional y Coro Institucional abiertos a la comunidad.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <div class="w-10 h-10 rounded-xl bg-emja-sky/15 text-emja-blue flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-certificate text-lg"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-emja-navy text-base">Certificación Oficial</h3>
+                            <p class="text-xs text-slate-500 mt-1">Terminación de estudios del Plan 668 (Niños) y Plan F.O.B.A.M. (Formación Básica en Música).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta Visual Institucional -->
+                <div class="lg:col-span-6">
+                    <div class="bg-gradient-to-br from-emja-navy to-emja-navyLight rounded-3xl p-8 sm:p-10 text-white shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-48 h-48 bg-emja-amber/10 rounded-full blur-2xl"></div>
+                        <blockquote class="space-y-6 relative z-10">
+                            <i class="fa-solid fa-quote-left text-4xl text-emja-amber/60"></i>
+                            <p class="font-display font-semibold text-xl sm:text-2xl leading-relaxed text-slate-100">
+                                “La música en nuestra escuela es encuentro, identidad patagónica y construcción colectiva: un espacio donde cada estudiante descubre su propia voz artística.”
+                            </p>
+                            <footer class="pt-4 border-t border-white/15 flex items-center justify-between">
+                                <div>
+                                    <p class="font-bold text-white">Comunidad Educativa EMJA</p>
+                                    <p class="text-xs text-slate-300">Junín de los Andes · Provincia del Neuquén</p>
+                                </div>
+                                <a href="https://www.emja.edu.ar/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-emja-amber hover:underline">
+                                    <span>emja.edu.ar</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                            </footer>
+                        </blockquote>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== NOVEDADES Y AGENDA CULTURAL ==================== -->
+    <section id="novedades" class="py-16 sm:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+                <div class="space-y-3">
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-emja-gold/15 text-emja-navy font-bold text-xs uppercase tracking-wider">
+                        Cartelera y Comunicados
+                    </span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-emja-navy">
+                        Novedades y Agenda Cultural
+                    </h2>
+                </div>
+                <p class="text-sm text-slate-500 max-w-md">
+                    Enterate de las fechas de inscripción, muestras de cátedras, conciertos didácticos y actividades abiertas a la comunidad.
+                </p>
+            </div>
+
+            <div id="novedades-grid" class="grid grid-cols-1 md:grid-cols-3 gap-7">
+                <!-- Se renderiza dinámicamente desde JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== UBICACIÓN Y CONTACTO ==================== -->
+    <section id="contacto" class="py-16 sm:py-24 bg-emja-surface border-t border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12 space-y-3">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-emja-blue/10 text-emja-blue font-bold text-xs uppercase tracking-wider">
+                    Sede y Atención Administrativa
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-emja-navy">
+                    Ubicación y Contacto
+                </h2>
+                <p class="text-slate-600 text-base">
+                    Te esperamos en nuestra sede de Junín de los Andes para responder tus consultas sobre vacantes, horarios y actividades.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                
+                <!-- Tarjeta de Información de Contacto -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between space-y-6">
+                    <div class="space-y-5">
+                        <div class="flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-2xl bg-emja-navy text-emja-amber flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-location-dot text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-emja-navy text-base">Dirección Institucional</h3>
+                                <p class="text-sm text-slate-600 mt-0.5">Mendoza esquina Sarmiento – Barrio Primeros Pobladores, Junín de los Andes (CP 8371), Provincia del Neuquén.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-2xl bg-emja-blue/10 text-emja-blue flex items-center justify-center shrink-0">
+                                <i class="fa-regular fa-clock text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-emja-navy text-base">Horarios de Secretaría</h3>
+                                <p class="text-sm text-slate-600 mt-0.5">Lunes a Viernes:</p>
+                                <ul class="text-xs text-slate-500 mt-1 space-y-0.5">
+                                    <li>• Turno Mañana: 09:00 a 12:30 hs</li>
+                                    <li>• Turno Tarde: 14:00 a 18:00 hs</li>
+                                    <li>• Turno Vespertino: 18:30 a 22:00 hs</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-2xl bg-emja-gold/15 text-emja-gold flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-envelope-open-text text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-emja-navy text-base">Canales Oficiales</h3>
+                                <p class="text-sm text-slate-600 mt-0.5">Sitio Web: <a href="https://www.emja.edu.ar/" target="_blank" rel="noopener noreferrer" class="text-emja-blue font-semibold hover:underline">www.emja.edu.ar</a></p>
+                                <p class="text-sm text-slate-600">Correo: <span class="font-medium text-slate-800">secretaria@emja.edu.ar</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Redes Sociales -->
+                    <div class="pt-5 border-t border-slate-100">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Seguí las actividades de la EMJA</p>
+                        <div class="flex flex-wrap gap-3">
+                            <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-emja-navy hover:text-white text-slate-700 text-sm font-semibold transition-all">
+                                <i class="fa-brands fa-instagram"></i> Instagram
+                            </a>
+                            <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-emja-blue hover:text-white text-slate-700 text-sm font-semibold transition-all">
+                                <i class="fa-brands fa-facebook"></i> Facebook
+                            </a>
+                            <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-red-600 hover:text-white text-slate-700 text-sm font-semibold transition-all">
+                                <i class="fa-brands fa-youtube"></i> YouTube
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mapa Embebido de Junín de los Andes -->
+                <div class="lg:col-span-7 rounded-3xl overflow-hidden border border-slate-200 shadow-sm min-h-[340px] bg-slate-200 relative">
+                    <iframe 
+                        title="Mapa de Junín de los Andes, Neuquén"
+                        src="https://www.openstreetmap.org/export/embed.html?bbox=-71.1050%2C-39.9620%2C-71.0550%2C-39.9350&layer=mapnik&marker=-39.9485%2C-71.0785" 
+                        class="w-full h-full min-h-[340px] border-0"
+                        loading="lazy">
+                    </iframe>
+                    <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm px-3.5 py-2 rounded-xl shadow text-xs font-semibold text-emja-navy border border-slate-200">
+                        <i class="fa-solid fa-mountain-sun text-emja-blue mr-1"></i> Junín de los Andes · Neuquén
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER INSTITUCIONAL ==================== -->
+    <footer class="bg-emja-navy text-slate-300 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-10 border-b border-white/10">
+                
+                <!-- Marca Footer -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-emja-blue/30 border border-emja-sky/40 flex items-center justify-center">
+                            <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M8 44L23 23L31 33L42 18L56 44H8Z" fill="#2B8CBE" fill-opacity="0.6"/>
+                                <path d="M10 46C22 41 42 41 54 46" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/>
+                                <path d="M33 14V37.5C33 40.5 30.2 42.5 27.3 42.5C24.4 42.5 22.5 40.6 22.5 38.2C22.5 35.8 24.6 34 27.5 34C28.7 34 29.8 34.3 30.6 34.8V19.5L41 16.5V22L33 24.2" stroke="#F4B942" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="font-display font-extrabold text-xl text-white block">EMJA</span>
+                            <span class="text-xs text-slate-400">Escuela de Música de Junín de los Andes</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-400 max-w-md leading-relaxed">
+                        Institución pública de enseñanza artística dependiente del Consejo Provincial de Educación del Neuquén. Certificación oficial en Plan 668 (Niños) y Plan F.O.B.A.M. (Formación Básica en Música), junto a la Orquesta Folklórica y el Coro Institucional.
+                    </p>
+                </div>
+
+                <!-- Accesos Rápidos -->
+                <div>
+                    <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider mb-4">Navegación</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#inicio" class="hover:text-emja-amber transition-colors">Inicio</a></li>
+                        <li><a href="#oferta" class="hover:text-emja-amber transition-colors">Oferta Académica</a></li>
+                        <li><a href="#estudiantes" class="hover:text-emja-amber transition-colors">Portal Estudiantes (Notas y Mapa)</a></li>
+                        <li><a href="#inscripciones" class="hover:text-emja-amber transition-colors">Inscripciones</a></li>
+                        <li><a href="#institucional" class="hover:text-emja-amber transition-colors">Institucional</a></li>
+                    </ul>
+                </div>
+
+                <!-- Trayectos -->
+                <div>
+                    <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider mb-4">Planes y Extracurriculares</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#oferta" class="hover:text-emja-amber transition-colors">Plan 668 · Niños/as (6 a 12 años)</a></li>
+                        <li><a href="#oferta" class="hover:text-emja-amber transition-colors">Plan 530 · F.O.B.A.M. Instrumento</a></li>
+                        <li><a href="#oferta" class="hover:text-emja-amber transition-colors">Plan 532 · F.O.B.A.M. Canto Académico</a></li>
+                        <li><a href="#oferta" class="hover:text-emja-amber transition-colors">Plan 533 · F.O.B.A.M. Canto Popular</a></li>
+                        <li><a href="#oferta" class="hover:text-emja-amber transition-colors">Orquesta Folklórica y Coro Institucional</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+                <p>© <span id="current-year">2026</span> Escuela de Música de Junín de los Andes (EMJA). Todos los derechos reservados.</p>
+                <p>Mendoza esquina Sarmiento · Barrio Primeros Pobladores · Neuquén, Argentina</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL INTERACTIVO DE PLAN DE ESTUDIOS / NOVEDAD ==================== -->
+    <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-emja-navy/80 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-8 shadow-2xl border border-slate-200 relative my-auto max-h-[90vh] flex flex-col">
+            <div class="pr-10 pb-4 border-b border-slate-200/80 shrink-0">
+                <button id="close-info-modal" type="button" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer" aria-label="Cerrar ventana">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <span id="modal-badge" class="inline-block px-3 py-1 rounded-full bg-emja-blue/10 text-emja-blue font-bold text-xs uppercase tracking-wider mb-2"></span>
+                <h3 id="modal-title" class="font-display font-extrabold text-xl sm:text-2xl text-emja-navy"></h3>
+                <p id="modal-desc" class="text-slate-600 text-xs sm:text-sm leading-relaxed mt-1.5"></p>
+            </div>
+
+            <div id="modal-body-scroll" class="overflow-y-auto py-4 space-y-4 flex-1">
+                <div id="modal-year-tabs" class="flex flex-wrap gap-2"></div>
+                <div id="modal-meta" class="bg-emja-surface rounded-2xl p-4 sm:p-5 border border-slate-200/80 space-y-3 text-sm"></div>
+                <div id="modal-instruments-box" class="hidden bg-white rounded-2xl p-4 border border-emja-blue/20"></div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200/80 flex justify-end shrink-0">
+                <button type="button" id="close-info-modal-2" class="w-full sm:w-auto py-2.5 px-6 rounded-xl bg-emja-navy hover:bg-emja-blue text-white font-bold text-sm transition-colors cursor-pointer">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL COMPROBANTE DE PRE-INSCRIPCIÓN ==================== -->
+    <div id="comprobante-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-emja-navy/80 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative my-auto">
+            <button id="close-comp-modal" type="button" class="no-print absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer" aria-label="Cerrar comprobante">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 pb-4 border-b border-slate-200 mb-5">
+                <div class="w-11 h-11 rounded-xl bg-emja-navy text-emja-amber flex items-center justify-center font-display font-extrabold">
+                    EMJA
+                </div>
+                <div>
+                    <h3 class="font-display font-extrabold text-lg text-emja-navy">Comprobante de Pre-Inscripción</h3>
+                    <p class="text-xs text-slate-500">Escuela de Música de Junín de los Andes</p>
+                </div>
+            </div>
+
+            <div id="comprobante-contenido" class="bg-emja-surface rounded-2xl p-4 border border-slate-200 space-y-2 text-sm text-slate-700 mb-5">
+            </div>
+
+            <p id="copy-feedback" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 mb-3 text-center">
+                <i class="fa-solid fa-check mr-1"></i> ¡Comprobante copiado al portapapeles!
+            </p>
+
+            <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button type="button" onclick="window.print()" class="py-2.5 px-4 rounded-xl bg-emja-navy hover:bg-emja-blue text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-print"></i> Imprimir / PDF
+                </button>
+                <button type="button" id="copiar-comprobante-btn" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-regular fa-copy"></i> Copiar datos
+                </button>
+                <a id="whatsapp-comprobante-btn" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT INTERACTIVO ==================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Año actual en footer
+            const yearEl = document.getElementById('current-year');
+            if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+            // 1. MENÚ MÓVIL
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileMenuIcon = document.getElementById('mobile-menu-icon');
+
+            if (mobileMenuBtn && mobileMenu) {
+                mobileMenuBtn.addEventListener('click', () => {
+                    const isHidden = mobileMenu.classList.toggle('hidden');
+                    mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+                    mobileMenuIcon.classList.toggle('fa-bars', isHidden);
+                    mobileMenuIcon.classList.toggle('fa-xmark', !isHidden);
+                });
+
+                document.querySelectorAll('.mobile-link').forEach(link => {
+                    link.addEventListener('click', () => {
+                        mobileMenu.classList.add('hidden');
+                        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                        mobileMenuIcon.classList.add('fa-bars');
+                        mobileMenuIcon.classList.remove('fa-xmark');
+                    });
+                });
+            }
+
+            // 2. DATOS DE PLANES DE ESTUDIO Y EXTRACURRICULARES OFICIALES DE LA EMJA
+            const ofertaAcademica = [
+                {
+                    id: 'plan-668',
+                    categoria: 'plan668',
+                    badge: 'Plan 668 · 6 a 12 años',
+                    titulo: 'Plan 668 – Niños / Niñas',
+                    materiaTroncal: 'Trayecto Infantil (6 años / 1° grado a 12 años / 7° grado)',
+                    icono: 'fa-child-reaching',
+                    resumen: 'Formación musical integral de 6 años de duración para niños y niñas desde los 6 años (o 1° grado de primaria) hasta los 12 años (o 7° grado de primaria).',
+                    duracion: '6 Años · 6 a 12 años (1° a 7° grado)',
+                    instrumentos: ['Violín', 'Guitarra', 'Piano', 'Batería', 'Percusión'],
+                    anios: [
+                        {
+                            anio: 'Año I',
+                            materias: [
+                                { code: '668-1-EXP', nombre: 'Taller de Experimentación Musical y Corporal 1', tipo: 'troncal', prereq: [] }
+                            ]
+                        },
+                        {
+                            anio: 'Año II',
+                            materias: [
+                                { code: '668-2-EXP', nombre: 'Taller de Experimentación Musical y Corporal 2', tipo: 'troncal', prereq: ['668-1-EXP'] },
+                                { code: '668-2-INS', nombre: 'Instrumento 1', tipo: 'troncal', prereq: ['668-1-EXP'] }
+                            ]
+                        },
+                        {
+                            anio: 'Año III',
+                            materias: [
+                                { code: '668-3-CAN', nombre: 'Taller de Canto Colectivo y Movimiento 1', tipo: 'troncal', prereq: ['668-2-EXP'] },
+                                { code: '668-3-INS', nombre: 'Instrumento 2', tipo: 'troncal', prereq: ['668-2-INS'] },
+                                { code: '668-3-EVI', nombre: 'Ensamble Vocal-Instrumental 1', tipo: 'obligatoria', prereq: ['668-2-EXP'] },
+                                { code: '668-3-EMI', nombre: 'Ensamble Monoinstrumental 1', tipo: 'obligatoria', prereq: ['668-2-INS'] }
+                            ]
+                        },
+                        {
+                            anio: 'Año IV',
+                            materias: [
+                                { code: '668-4-CAN', nombre: 'Taller de Canto Colectivo y Movimiento 2', tipo: 'troncal', prereq: ['668-3-CAN'] },
+                                { code: '668-4-INS', nombre: 'Instrumento 3', tipo: 'troncal', prereq: ['668-3-INS'] },
+                                { code: '668-4-EVI', nombre: 'Ensamble Vocal-Instrumental 2', tipo: 'obligatoria', prereq: ['668-3-EVI'] },
+                                { code: '668-4-EMI', nombre: 'Ensamble Monoinstrumental 2', tipo: 'obligatoria', prereq: ['668-3-EMI'] }
+                            ]
+                        },
+                        {
+                            anio: 'Año V',
+                            materias: [
+                                { code: '668-5-CAN', nombre: 'Taller de Canto Colectivo y Movimiento 3', tipo: 'troncal', prereq: ['668-4-CAN'] },
+                                { code: '668-5-INS', nombre: 'Instrumento 4', tipo: 'troncal', prereq: ['668-4-INS'] },
+                                { code: '668-5-EVI', nombre: 'Ensamble Vocal-Instrumental 3', tipo: 'obligatoria', prereq: ['668-4-EVI'] },
+                                { code: '668-5-EMI', nombre: 'Ensamble Monoinstrumental 3', tipo: 'obligatoria', prereq: ['668-4-EMI'] }
+                            ]
+                        },
+                        {
+                            anio: 'Año VI',
+                            materias: [
+                                { code: '668-6-EPM', nombre: 'Ensamble de Producción Musical 1', tipo: 'troncal', prereq: ['668-5-EVI', '668-5-CAN'] },
+                                { code: '668-6-INS', nombre: 'Instrumento 5', tipo: 'troncal', prereq: ['668-5-INS'] },
+                                { code: '668-6-EMI', nombre: 'Ensamble Monoinstrumental 4', tipo: 'obligatoria', prereq: ['668-5-EMI'] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'plan-530',
+                    categoria: 'fobam',
+                    badge: 'F.O.B.A.M. · Plan 530',
+                    titulo: 'Plan 530 – Instrumento',
+                    materiaTroncal: 'Materia Troncal: Instrumento Fundamental (I a V)',
+                    icono: 'fa-guitar',
+                    resumen: 'Formación Básica en Música (F.O.B.A.M.) con orientación en Instrumento. Destinado a estudiantes desde los 13 años (o 1° año del secundario) hasta los +99 años.',
+                    duracion: '5 Años · Desde 13 años (1° año secundario) a +99 años',
+                    instrumentos: [
+                        'Bajo Eléctrico', 'Batería', 'Charango', 'Clarinete', 'Contrabajo',
+                        'Flauta Traversa', 'Guitarra Académica', 'Guitarra Popular', 'Guitarra Eléctrica',
+                        'Percusión', 'Piano', 'Quena', 'Saxo', 'Sikus', 'Violín', 'Violoncello'
+                    ],
+                    anios: [
+                        {
+                            anio: 'Año I',
+                            materias: [
+                                { code: '530-1-INS', nombre: 'Instrumento Fundamental I', tipo: 'troncal', prereq: [] },
+                                { code: '530-1-LEN', nombre: 'Práctica y Elementos del Lenguaje Musical I', tipo: 'obligatoria', prereq: [] },
+                                { code: '530-1-COR', nombre: 'Coro Inicial', tipo: 'obligatoria', prereq: [] },
+                                { code: '530-1-CRP', nombre: 'Desarrollo Expresivo de la Corporalidad', tipo: 'obligatoria', prereq: [] }
+                            ]
+                        },
+                        {
+                            anio: 'Año II',
+                            materias: [
+                                { code: '530-2-INS', nombre: 'Instrumento Fundamental II', tipo: 'troncal', prereq: ['530-1-INS', '530-1-LEN'] },
+                                { code: '530-2-LEN', nombre: 'Práctica y Elementos del Lenguaje Musical II', tipo: 'obligatoria', prereq: ['530-1-LEN'] },
+                                { code: '530-2-COR', nombre: 'Coro II (con Acompañamiento Instrumental)', tipo: 'obligatoria', prereq: ['530-1-COR', '530-1-LEN'] },
+                                { code: '530-2-ENS', nombre: 'Ensamble I (Folklore / Rock / Blues y Jazz)', tipo: 'obligatoria', prereq: ['530-1-INS', '530-1-LEN'] }
+                            ]
+                        },
+                        {
+                            anio: 'Año III',
+                            materias: [
+                                { code: '530-3-INS', nombre: 'Instrumento Fundamental III', tipo: 'troncal', prereq: ['530-2-INS', '530-2-LEN'] },
+                                { code: '530-3-LEN', nombre: 'Práctica y Elementos del Lenguaje Musical III', tipo: 'obligatoria', prereq: ['530-2-LEN'] },
+                                { code: '530-3-ENS', nombre: 'Ensamble II: "Académico"', tipo: 'obligatoria', prereq: ['530-2-ENS', '530-2-INS'] },
+                                { code: '530-3-APR', nombre: 'Apreciación Musical I', tipo: 'obligatoria', prereq: ['530-2-LEN'] }
+                            ]
+                        },
+                        {
+                            anio: 'Año IV',
+                            materias: [
+                                { code: '530-4-INS', nombre: 'Instrumento Fundamental IV', tipo: 'troncal', prereq: ['530-3-INS', '530-3-LEN'] },
+                                { code: '530-4-LEN', nombre: 'Práctica y Elementos del Lenguaje Musical IV', tipo: 'obligatoria', prereq: ['530-3-LEN'] },
+                                { code: '530-4-ENS', nombre: 'Ensamble III: Tango', tipo: 'obligatoria', prereq: ['530-3-ENS', '530-3-INS'] },
+                                { code: '530-4-APR', nombre: 'Apreciación Musical II', tipo: 'obligatoria', prereq: ['530-3-APR'] }
+                            ],
+                            optativas: [
+                                'Instrumento Complementario I (Guitarra o Piano)',
+                                'Coro Institucional',
+                                'Expresión Corporal',
+                                'Danzas Folklóricas',
+                                'Educación Vocal'
+                            ]
+                        },
+                        {
+                            anio: 'Año V',
+                            materias: [
+                                { code: '530-5-INS', nombre: 'Instrumento Fundamental V', tipo: 'troncal', prereq: ['530-4-INS', '530-4-LEN'] },
+                                { code: '530-5-ENS', nombre: 'Ensamble IV: Música Popular', tipo: 'obligatoria', prereq: ['530-4-ENS', '530-4-INS'] },
+                                { code: '530-5-RIT', nombre: 'Seminario de Ritmos (1° cuatrimestre)', tipo: 'obligatoria', prereq: ['530-4-LEN'] },
+                                { code: '530-5-ARM', nombre: 'Análisis Armónico Funcional (2° cuatrimestre)', tipo: 'obligatoria', prereq: ['530-4-LEN'] }
+                            ],
+                            optativas: [
+                                'Coro Institucional',
+                                'Instrumento Complementario II',
+                                'Expresión Corporal',
+                                'Danzas Folklóricas',
+                                'Educación Vocal'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'plan-532',
+                    categoria: 'fobam',
+                    badge: 'F.O.B.A.M. · Plan 532',
+                    titulo: 'Plan 532 – Canto Académico',
+                    materiaTroncal: 'Materia Troncal: Canto (I a V)',
+                    icono: 'fa-microphone-lines',
+                    resumen: 'Formación Básica en Música (F.O.B.A.M.) con orientación en Canto Académico. Destinado a estudiantes desde los 13 años (o 1° año del secundario) hasta los +99 años.',
+                    duracion: '5 Años · Desde 13 años (1° año secundario) a +99 años',
+                    anios: [
+                        {
+                            anio: 'Año I',
+                            materias: [
+                                { code: '532-1-CAN', nombre: 'Canto I', tipo: 'troncal', prereq: [] },
+                                { code: '532-1-LEN', nombre: 'Práctica y Elementos del Lenguaje Musical I', tipo: 'obligatoria', prereq: [] },
+                                { code: '532-1-CRP', nombre: 'Desarrollo Expresivo de la Corporalidad (Expresión Corporal)', tipo: 'obligatoria', prereq: [] },
+                                { code: '532-1-EDV', nombre: 'Educación Vocal', tipo: 'obligatoria', prereq: [] },
+                                { code: '532-1-ITA', nombre: 'Dicción Italiana I', tipo: 'obligatoria', prereq: [] }
+                            ]
+                        },
+                        {
+                            anio: 'Año II',
+                            materias: [
+                                { code: '532-2-CAN', nombre: 'Canto II', tipo: 'troncal', prereq: ['532-1-CAN', '532-1-LEN', '532-1-EDV'] },
+                                { code: '532-2-LEN', nombre: 'Práctica y Elementos del Lenguaje Musical II', tipo: 'obligatoria', prereq: ['532-1-LEN'] },
+                                { code: '532-2-COR', nombre: 'Coro II (con Acompañamiento Instrumental)', tipo: 'obligatoria', prereq: ['532-1-LEN'] },
+                                { code: '532-2-ENS', nombre: 'Ensamble I (Folklore / Rock / Blues y Jazz)', tipo: 'obligatoria', prereq: ['532-1-CAN', '532-1-LEN'] },
+                                { code: '532-2-ITA', nombre: 'Dicción Italiana II', tipo: 'obligatoria', prereq: ['532-1-ITA'] }
+                            ]
+                        },
+                        {
+                            anio: 'Año III',
+                            materias: [
+                                { code: '532-3-CAN', nombre: 'Canto III', tipo: 'troncal', prereq: ['532-2-CAN', '532-2-LEN'] },
+                                { code: '532-3-LEN', nombre: 'Práctica y Elementos del Lenguaje Musical III', tipo: 'obligatoria', prereq: ['532-2-LEN'] },
+                                { code: '532-3-COR', nombre: 'Coro Institucional', tipo: 'obligatoria', prereq: ['532-2-COR'] },
+                                { code: '532-3-APR', nombre: 'Apreciación Musical I', tipo: 'obligatoria', prereq: ['532-2-LEN'] },
+                                { code: '532-3-ESC', nombre: 'Desarrollo Expresivo de la Corporalidad (Entrenamiento Escénico)', tipo: 'obligatoria', prereq: ['532-1-CRP'] },
+                                { code: '532-3-PIA', nombre: 'Piano Complementario I', tipo: 'obligatoria', prereq: ['532-2-LEN'] }
+                            ]
+                        },
+                        {
+                            anio: 'Año IV',
+                            materias: [
+                                { code: '532-4-CAN', nombre: 'Canto IV', tipo: 'troncal', prereq: ['532-3-CAN', '532-3-LEN'] },
+                                { code: '532-4-LEN', nombre: 'Práctica y Elementos del Lenguaje Musical IV', tipo: 'obligatoria', prereq: ['532-3-LEN'] },
+                                { code: '532-4-ENS', nombre: 'Ensamble II: Académico', tipo: 'obligatoria', prereq: ['532-2-ENS', '532-3-CAN'] },
+                                { code: '532-4-APR', nombre: 'Apreciación Musical II', tipo: 'obligatoria', prereq: ['532-3-APR'] },
+                                { code: '532-4-PIA', nombre: 'Piano Complementario II', tipo: 'obligatoria', prereq: ['532-3-PIA'] }
+                            ],
+                            optativas: [
+                                'Coro Institucional',
+                                'Danzas Folklóricas'
+                            ]
+                        },
+                        {
+                            anio: 'Año V',
+                            materias: [
+                                { code: '532-5-CAN', nombre: 'Canto V', tipo: 'troncal', prereq: ['532-4-CAN', '532-4-LEN'] },
+                                { code: '532-5-ENS', nombre: 'Ensamble (Repertorio)', tipo: 'obligatoria', prereq: ['532-4-ENS', '532-4-CAN'] },
+                                { code: '532-5-PIA', nombre: 'Piano Complementario III', tipo: 'obligatoria', prereq: ['532-4-PIA'] },
+                                { code: '532-5-RIT', nombre: 'Seminario de Ritmo (1° cuatrimestre)', tipo: 'obligatoria', prereq: ['532-4-LEN'] },
+                                { code: '532-5-ARM', nombre: 'Análisis Armónico Funcional (2° cuatrimestre)', tipo: 'obligatoria', prereq: ['532-4-LEN'] }
+                            ],
+                            optativas: [
+                                'Coro Institucional',
+                                'Dicción Portuguesa',
+                                'Dicción Inglesa'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'plan-533',
+                    categoria: 'fobam',
+                    badge: 'F.O.B.A.M. · Plan 533',
+                    titulo: 'Plan 533 – Canto Popular',
+                    materiaTroncal: 'Materia Troncal: Canto Popular (I a V)',
+                    icono: 'fa-music',
+                    resumen: 'Formación Básica en Música (F.O.B.A.M.) con orientación en Canto Popular. Destinado a estudiantes desde los 13 años (o 1° año del secundario) hasta los +99 años.',
+                    duracion: '5 Años · Desde 13 años (1° año secundario) a +99 años',
+                    anios: [
+                        {
+                            anio: 'Año I',
+                            materias: [
+                                { code: '533-1-CAN', nombre: 'Canto Popular I', tipo: 'troncal', prereq: [] },
+                                { code: '533-1-LEN', nombre: 'Práctica y Elementos del Lenguaje Musical I', tipo: 'obligatoria', prereq: [] },
+                                { code: '533-1-CRP', nombre: 'Desarrollo Expresivo de la Corporalidad (Expresión Corporal)', tipo: 'obligatoria', prereq: [] },
+                                { code: '533-1-EDV', nombre: 'Educación Vocal', tipo: 'obligatoria', prereq: [] },
+                                { code: '533-1-POR', nombre: 'Dicción Portuguesa I', tipo: 'obligatoria', prereq: [] }
+                            ]
+                        },
+                        {
+                            anio: 'Año II',
+                            materias: [
+                                { code: '533-2-CAN', nombre: 'Canto Popular II', tipo: 'troncal', prereq: ['533-1-CAN', '533-1-LEN', '533-1-EDV'] },
+                                { code: '533-2-LEN', nombre: 'Práctica y Elementos del Lenguaje Musical II', tipo: 'obligatoria', prereq: ['533-1-LEN'] },
+                                { code: '533-2-COR', nombre: 'Coro II (con Acompañamiento Instrumental)', tipo: 'obligatoria', prereq: ['533-1-LEN'] },
+                                { code: '533-2-ENS', nombre: 'Ensamble I (Folklore / Rock / Blues y Jazz)', tipo: 'obligatoria', prereq: ['533-1-CAN', '533-1-LEN'] },
+                                { code: '533-2-POR', nombre: 'Dicción Portuguesa II', tipo: 'obligatoria', prereq: ['533-1-POR'] }
+                            ]
+                        },
+                        {
+                            anio: 'Año III',
+                            materias: [
+                                { code: '533-3-CAN', nombre: 'Canto Popular III', tipo: 'troncal', prereq: ['533-2-CAN', '533-2-LEN'] },
+                                { code: '533-3-LEN', nombre: 'Práctica y Elementos del Lenguaje Musical III', tipo: 'obligatoria', prereq: ['533-2-LEN'] },
+                                { code: '533-3-COR', nombre: 'Coro Institucional', tipo: 'obligatoria', prereq: ['533-2-COR'] },
+                                { code: '533-3-APR', nombre: 'Apreciación Musical I', tipo: 'obligatoria', prereq: ['533-2-LEN'] },
+                                { code: '533-3-ING', nombre: 'Dicción Inglesa I', tipo: 'obligatoria', prereq: [] },
+                                { code: '533-3-DAN', nombre: 'Danzas Folklóricas', tipo: 'obligatoria', prereq: ['533-1-CRP'] },
+                                { code: '533-3-INS', nombre: 'Instrumento Complementario I (Guitarra / Piano)', tipo: 'obligatoria', prereq: ['533-2-LEN'] }
+                            ]
+                        },
+                        {
+                            anio: 'Año IV',
+                            materias: [
+                                { code: '533-4-CAN', nombre: 'Canto Popular IV', tipo: 'troncal', prereq: ['533-3-CAN', '533-3-LEN'] },
+                                { code: '533-4-LEN', nombre: 'Práctica y Elementos del Lenguaje Musical IV', tipo: 'obligatoria', prereq: ['533-3-LEN'] },
+                                { code: '533-4-ENS', nombre: 'Ensamble III: Tango', tipo: 'obligatoria', prereq: ['533-2-ENS', '533-3-CAN'] },
+                                { code: '533-4-APR', nombre: 'Apreciación Musical II', tipo: 'obligatoria', prereq: ['533-3-APR'] },
+                                { code: '533-4-ING', nombre: 'Dicción Inglesa II', tipo: 'obligatoria', prereq: ['533-3-ING'] },
+                                { code: '533-4-INS', nombre: 'Instrumento Armónico Complementario II (Guitarra / Piano)', tipo: 'obligatoria', prereq: ['533-3-INS'] }
+                            ],
+                            optativas: [
+                                'Coro Institucional'
+                            ]
+                        },
+                        {
+                            anio: 'Año V',
+                            materias: [
+                                { code: '533-5-CAN', nombre: 'Canto Popular V', tipo: 'troncal', prereq: ['533-4-CAN', '533-4-LEN'] },
+                                { code: '533-5-ENS', nombre: 'Ensamble (Repertorio de Raíz Folclórica)', tipo: 'obligatoria', prereq: ['533-4-ENS', '533-4-CAN'] },
+                                { code: '533-5-RIT', nombre: 'Seminario de Ritmo (1° cuatrimestre)', tipo: 'obligatoria', prereq: ['533-4-LEN'] },
+                                { code: '533-5-ARM', nombre: 'Análisis Armónico Funcional (2° cuatrimestre)', tipo: 'obligatoria', prereq: ['533-4-LEN'] }
+                            ],
+                            optativas: [
+                                'Instrumento Armónico Complementario III (Guitarra / Piano)',
+                                'Coro Institucional',
+                                'Dicción Italiana'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'orquesta-folklorica',
+                    categoria: 'extracurriculares',
+                    badge: 'Actividad Extracurricular',
+                    titulo: 'Orquesta Folklórica Institucional',
+                    materiaTroncal: 'Ensamble Instrumental Comunitario · Repertorio Folklórico',
+                    icono: 'fa-people-group',
+                    resumen: 'Espacio extracurricular colectivo de ensamble e interpretación dedicado al repertorio folklórico argentino y patagónico.',
+                    duracion: 'Actividad Extracurricular · Encuentros semanales',
+                    detalleExtra: {
+                        destinatarios: 'Estudiantes de los planes de la EMJA e instrumentistas de la comunidad con nociones básicas de su instrumento.',
+                        modalidad: 'Presencial · Ensayos grupales semanales y presentaciones artísticas en la localidad y la región.'
+                    }
+                },
+                {
+                    id: 'coro-institucional',
+                    categoria: 'extracurriculares',
+                    badge: 'Actividad Extracurricular',
+                    titulo: 'Coro Institucional',
+                    materiaTroncal: 'Práctica Coral Comunitaria · Repertorio Vocal',
+                    icono: 'fa-users',
+                    resumen: 'Espacio vocal extracurricular de la escuela que promueve el canto colectivo, la expresión artística y la participación comunitaria.',
+                    duracion: 'Actividad Extracurricular · Encuentros semanales',
+                    detalleExtra: {
+                        destinatarios: 'Abierto a estudiantes de la EMJA y vecinos/as de Junín de los Andes interesados en el canto coral.',
+                        modalidad: 'Presencial · Ensayos corales semanales y participación en conciertos institucionales.'
+                    }
+                }
+            ];
+
+            // =========================================================================
+            // BASE DE DATOS DE NOTAS DE ESTUDIANTES (LISTA PARA REEMPLAZAR CON TU ARCHIVO)
+            // =========================================================================
+            const estudiantesDB = [
+                {
+                    dni: '45123456',
+                    nombre: 'Mateo Curruhuinca',
+                    planId: 'plan-530',
+                    especialidad: 'Guitarra Popular',
+                    registros: [
+                        { code: '530-1-INS', estado: 'Aprobada', nota: 9, ciclo: '2024' },
+                        { code: '530-1-LEN', estado: 'Aprobada', nota: 8, ciclo: '2024' },
+                        { code: '530-1-COR', estado: 'Aprobada', nota: 9, ciclo: '2024' },
+                        { code: '530-1-CRP', estado: 'Aprobada', nota: 10, ciclo: '2024' },
+                        { code: '530-2-INS', estado: 'Aprobada', nota: 8, ciclo: '2025' },
+                        { code: '530-2-LEN', estado: 'En curso', nota: '-', ciclo: '2026' },
+                        { code: '530-2-ENS', estado: 'Aprobada', nota: 9, ciclo: '2025' }
+                    ]
+                },
+                {
+                    dni: '38987654',
+                    nombre: 'Valentina Quilodrán',
+                    planId: 'plan-533',
+                    especialidad: 'Canto Popular',
+                    registros: [
+                        { code: '533-1-CAN', estado: 'Aprobada', nota: 10, ciclo: '2024' },
+                        { code: '533-1-LEN', estado: 'Aprobada', nota: 9, ciclo: '2024' },
+                        { code: '533-1-CRP', estado: 'Aprobada', nota: 9, ciclo: '2024' },
+                        { code: '533-1-EDV', estado: 'Aprobada', nota: 9, ciclo: '2024' },
+                        { code: '533-1-POR', estado: 'Aprobada', nota: 8, ciclo: '2024' },
+                        { code: '533-2-CAN', estado: 'Aprobada', nota: 9, ciclo: '2025' },
+                        { code: '533-2-LEN', estado: 'Aprobada', nota: 8, ciclo: '2025' },
+                        { code: '533-2-COR', estado: 'Aprobada', nota: 10, ciclo: '2025' },
+                        { code: '533-2-ENS', estado: 'Aprobada', nota: 9, ciclo: '2025' },
+                        { code: '533-2-POR', estado: 'En curso', nota: '-', ciclo: '2026' }
+                    ]
+                },
+                {
+                    dni: '52345678',
+                    nombre: 'Sofía Millapi',
+                    planId: 'plan-668',
+                    especialidad: 'Violín',
+                    registros: [
+                        { code: '668-1-EXP', estado: 'Aprobada', nota: 'Aprobado', ciclo: '2024' },
+                        { code: '668-2-EXP', estado: 'Aprobada', nota: 'Aprobado', ciclo: '2025' },
+                        { code: '668-2-INS', estado: 'Aprobada', nota: 'Aprobado', ciclo: '2025' },
+                        { code: '668-3-CAN', estado: 'En curso', nota: '-', ciclo: '2026' },
+                        { code: '668-3-INS', estado: 'En curso', nota: '-', ciclo: '2026' }
+                    ]
+                }
+            ];
+
+            let estudianteActivo = null;
+            let planMapaActual = 'plan-530';
+
+            function getMateriasMapByPlan(planId) {
+                const plan = ofertaAcademica.find(p => p.id === planId);
+                const map = {};
+                if (!plan || !plan.anios) return map;
+                plan.anios.forEach(anioObj => {
+                    anioObj.materias.forEach(m => {
+                        map[m.code] = { ...m, anio: anioObj.anio };
+                    });
+                });
+                return map;
+            }
+
+            function evaluarEstadoMaterias(planId, estudiante) {
+                const plan = ofertaAcademica.find(p => p.id === planId);
+                const estados = {};
+                if (!plan || !plan.anios) return estados;
+
+                const registrosMap = {};
+                if (estudiante && estudiante.planId === planId) {
+                    estudiante.registros.forEach(r => {
+                        registrosMap[r.code] = r;
+                    });
+                }
+
+                plan.anios.forEach(anioObj => {
+                    anioObj.materias.forEach(m => {
+                        const reg = registrosMap[m.code];
+                        if (reg && reg.estado === 'Aprobada') {
+                            estados[m.code] = { status: 'aprobada', registro: reg, faltantes: [] };
+                        } else if (reg && reg.estado === 'En curso') {
+                            estados[m.code] = { status: 'cursando', registro: reg, faltantes: [] };
+                        } else {
+                            const faltantes = (m.prereq || []).filter(reqCode => {
+                                const reqReg = registrosMap[reqCode];
+                                return !reqReg || reqReg.estado !== 'Aprobada';
+                            });
+                            if (!estudiante || estudiante.planId !== planId) {
+                                estados[m.code] = { status: 'neutral', registro: null, faltantes: m.prereq || [] };
+                            } else if (faltantes.length === 0) {
+                                estados[m.code] = { status: 'habilitada', registro: null, faltantes: [] };
+                            } else {
+                                estados[m.code] = { status: 'bloqueada', registro: null, faltantes };
+                            }
+                        }
+                    });
+                });
+
+                return estados;
+            }
+
+            // Pestañas internas de la sección Estudiantes
+            const tabBtnNotas = document.getElementById('tab-btn-notas');
+            const tabBtnMapa = document.getElementById('tab-btn-mapa');
+            const panelNotas = document.getElementById('panel-notas');
+            const panelMapa = document.getElementById('panel-mapa');
+
+            function switchEstudiantesTab(target) {
+                if (target === 'notas') {
+                    panelNotas.classList.remove('hidden');
+                    panelMapa.classList.add('hidden');
+                    tabBtnNotas.classList.add('bg-emja-amber', 'text-emja-navy', 'font-bold', 'shadow-lg');
+                    tabBtnNotas.classList.remove('bg-white/10', 'text-white', 'font-semibold', 'border', 'border-white/15');
+                    tabBtnMapa.classList.remove('bg-emja-amber', 'text-emja-navy', 'font-bold', 'shadow-lg');
+                    tabBtnMapa.classList.add('bg-white/10', 'text-white', 'font-semibold', 'border', 'border-white/15');
+                } else {
+                    panelMapa.classList.remove('hidden');
+                    panelNotas.classList.add('hidden');
+                    tabBtnMapa.classList.add('bg-emja-amber', 'text-emja-navy', 'font-bold', 'shadow-lg');
+                    tabBtnMapa.classList.remove('bg-white/10', 'text-white', 'font-semibold', 'border', 'border-white/15');
+                    tabBtnNotas.classList.remove('bg-emja-amber', 'text-emja-navy', 'font-bold', 'shadow-lg');
+                    tabBtnNotas.classList.add('bg-white/10', 'text-white', 'font-semibold', 'border', 'border-white/15');
+                    renderCorrelatividadesMap(planMapaActual);
+                }
+            }
+
+            tabBtnNotas.addEventListener('click', () => switchEstudiantesTab('notas'));
+            tabBtnMapa.addEventListener('click', () => switchEstudiantesTab('mapa'));
+
+            // Renderiza la ficha de notas del estudiante encontrado por DNI
+            function renderStudentResult(st) {
+                const plan = ofertaAcademica.find(p => p.id === st.planId);
+                const materiasMap = getMateriasMapByPlan(st.planId);
+                const estados = evaluarEstadoMaterias(st.planId, st);
+
+                const totalMaterias = Object.keys(materiasMap).length;
+                const aprobadasCount = Object.values(estados).filter(e => e.status === 'aprobada').length;
+                const porcentaje = totalMaterias > 0 ? Math.round((aprobadasCount / totalMaterias) * 100) : 0;
+
+                document.getElementById('st-nombre').textContent = st.nombre;
+                document.getElementById('st-dni-badge').textContent = `DNI ${st.dni}`;
+                document.getElementById('st-plan-info').textContent = plan ? plan.titulo : st.planId;
+                document.getElementById('st-especialidad').textContent = `Especialidad / Instrumento: ${st.especialidad} · ${aprobadasCount} de ${totalMaterias} materias aprobadas`;
+                document.getElementById('st-progreso-texto').textContent = `${porcentaje}%`;
+
+                const habilitadas = Object.entries(estados)
+                    .filter(([, info]) => info.status === 'habilitada')
+                    .map(([code]) => materiasMap[code]);
+
+                const proximasListEl = document.getElementById('st-proximas-list');
+                if (habilitadas.length > 0) {
+                    proximasListEl.innerHTML = habilitadas.map(m => `
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-sky-300 text-emja-navy text-xs font-bold shadow-xs">
+                            <span class="px-1.5 py-0.5 rounded bg-emja-blue text-white text-[10px]">${m.anio}</span>
+                            <span>${m.nombre}</span>
+                        </span>
+                    `).join('');
+                } else {
+                    proximasListEl.innerHTML = `<span class="text-xs text-slate-600">No hay nuevas materias pendientes desbloqueadas en este momento o ya completaste el plan.</span>`;
+                }
+
+                const tbody = document.getElementById('st-notas-tbody');
+                const rowsHtml = [];
+                plan.anios.forEach(anioObj => {
+                    anioObj.materias.forEach(m => {
+                        const info = estados[m.code];
+                        let badgeHtml = '';
+                        let notaTexto = '—';
+                        let cicloTexto = '—';
+
+                        if (info.status === 'aprobada') {
+                            badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold"><i class="fa-solid fa-circle-check"></i> Aprobada</span>`;
+                            notaTexto = `<span class="font-display font-extrabold text-emerald-700">${info.registro.nota}</span>`;
+                            cicloTexto = info.registro.ciclo || '—';
+                        } else if (info.status === 'cursando') {
+                            badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold"><i class="fa-solid fa-clock"></i> En curso</span>`;
+                            notaTexto = `<span class="text-xs font-semibold text-amber-700">Cursando</span>`;
+                            cicloTexto = info.registro.ciclo || 'Actual';
+                        } else if (info.status === 'habilitada') {
+                            badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-100 text-emja-blue text-xs font-bold"><i class="fa-solid fa-unlock"></i> Habilitada para cursar</span>`;
+                            cicloTexto = 'Correlativas cumplidas';
+                        } else {
+                            const reqNames = info.faltantes.map(c => materiasMap[c]?.nombre || c).join(', ');
+                            badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold"><i class="fa-solid fa-lock"></i> Requiere correlativa</span>`;
+                            cicloTexto = `<span class="text-xs text-slate-500">Requiere: ${reqNames}</span>`;
+                        }
+
+                        rowsHtml.push(`
+                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                <td class="py-3 px-4 font-bold text-xs text-emja-navy whitespace-nowrap">${anioObj.anio}</td>
+                                <td class="py-3 px-4 font-semibold text-slate-800">${m.nombre}</td>
+                                <td class="py-3 px-4 whitespace-nowrap">${badgeHtml}</td>
+                                <td class="py-3 px-4 text-center">${notaTexto}</td>
+                                <td class="py-3 px-4 text-xs text-slate-600">${cicloTexto}</td>
+                            </tr>
+                        `);
+                    });
+                });
+
+                tbody.innerHTML = rowsHtml.join('');
+                document.getElementById('student-result-card').classList.remove('hidden');
+            }
+
+            // Evento búsqueda DNI
+            const dniForm = document.getElementById('dni-search-form');
+            const dniInput = document.getElementById('dni-input');
+            const dniFeedback = document.getElementById('dni-search-feedback');
+
+            function buscarPorDni(rawDni) {
+                const cleanDni = String(rawDni).replace(/\D/g, '');
+                dniInput.value = cleanDni;
+                dniFeedback.classList.add('hidden');
+
+                if (!cleanDni || cleanDni.length < 7) {
+                    dniFeedback.textContent = 'Por favor, ingresá un número de DNI válido (7 u 8 dígitos sin puntos).';
+                    dniFeedback.classList.remove('hidden');
+                    return;
+                }
+
+                const encontrado = estudiantesDB.find(e => e.dni === cleanDni);
+                if (!encontrado) {
+                    estudianteActivo = null;
+                    document.getElementById('student-result-card').classList.add('hidden');
+                    dniFeedback.innerHTML = `No encontramos registros cargados para el DNI <strong>${cleanDni}</strong>. Verificá que esté escrito sin puntos o consultá en Secretaría de la EMJA.`;
+                    dniFeedback.classList.remove('hidden');
+                    return;
+                }
+
+                estudianteActivo = encontrado;
+                planMapaActual = encontrado.planId;
+                renderStudentResult(encontrado);
+            }
+
+            dniForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                buscarPorDni(dniInput.value);
+            });
+
+            document.querySelectorAll('.demo-dni-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    buscarPorDni(btn.dataset.demoDni);
+                });
+            });
+
+            document.getElementById('ver-en-mapa-btn').addEventListener('click', () => {
+                if (estudianteActivo) {
+                    planMapaActual = estudianteActivo.planId;
+                }
+                switchEstudiantesTab('mapa');
+            });
+
+            document.getElementById('limpiar-estudiante-btn').addEventListener('click', () => {
+                estudianteActivo = null;
+                dniInput.value = '';
+                document.getElementById('student-result-card').classList.add('hidden');
+                renderCorrelatividadesMap(planMapaActual);
+            });
+
+            document.getElementById('mapa-clear-student-btn').addEventListener('click', () => {
+                estudianteActivo = null;
+                dniInput.value = '';
+                document.getElementById('student-result-card').classList.add('hidden');
+                renderCorrelatividadesMap(planMapaActual);
+            });
+
+            // Renderizado del Mapa Interactivo de Correlatividades con Líneas SVG
+            function renderCorrelatividadesMap(planId) {
+                planMapaActual = planId;
+                const plan = ofertaAcademica.find(p => p.id === planId);
+                if (!plan || !plan.anios) return;
+
+                document.querySelectorAll('.map-plan-btn').forEach(btn => {
+                    if (btn.dataset.mapPlan === planId) {
+                        btn.classList.add('bg-emja-navy', 'text-emja-amber', 'shadow');
+                        btn.classList.remove('bg-slate-100', 'text-slate-700');
+                    } else {
+                        btn.classList.remove('bg-emja-navy', 'text-emja-amber', 'shadow');
+                        btn.classList.add('bg-slate-100', 'text-slate-700');
+                    }
+                });
+
+                const banner = document.getElementById('mapa-student-banner');
+                const bannerText = document.getElementById('mapa-student-banner-text');
+                if (estudianteActivo && estudianteActivo.planId === planId) {
+                    banner.classList.remove('hidden');
+                    banner.classList.add('flex');
+                    bannerText.innerHTML = `Visualizando trayectoria de <strong>${estudianteActivo.nombre}</strong> (DNI ${estudianteActivo.dni} · ${estudianteActivo.especialidad})`;
+                } else if (estudianteActivo && estudianteActivo.planId !== planId) {
+                    banner.classList.remove('hidden');
+                    banner.classList.add('flex');
+                    bannerText.innerHTML = `Estudiante cargado: <strong>${estudianteActivo.nombre}</strong> pertenece a otro plan. Estás explorando la estructura general de <strong>${plan.titulo}</strong>.`;
+                } else {
+                    banner.classList.add('hidden');
+                    banner.classList.remove('flex');
+                }
+
+                const estados = evaluarEstadoMaterias(planId, estudianteActivo);
+                const materiasMap = getMateriasMapByPlan(planId);
+                const container = document.getElementById('mapa-canvas-container');
+                const colsCount = plan.anios.length;
+
+                container.style.gridTemplateColumns = `repeat(${colsCount}, minmax(175px, 1fr))`;
+
+                const columnsHtml = plan.anios.map(anioObj => {
+                    const cardsHtml = anioObj.materias.map(m => {
+                        const info = estados[m.code];
+                        let cardClasses = 'bg-white border-slate-200 text-slate-800 hover:border-emja-blue';
+                        let statusBadge = '';
+
+                        if (info.status === 'aprobada') {
+                            cardClasses = 'bg-emerald-50 border-emerald-400 text-emerald-950 shadow-xs';
+                            statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 mt-1.5"><i class="fa-solid fa-circle-check"></i> Aprobada (${info.registro.nota})</span>`;
+                        } else if (info.status === 'cursando') {
+                            cardClasses = 'bg-amber-50 border-amber-400 text-amber-950 shadow-xs';
+                            statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 mt-1.5"><i class="fa-solid fa-clock"></i> En curso</span>`;
+                        } else if (info.status === 'habilitada') {
+                            cardClasses = 'bg-sky-50 border-emja-sky ring-2 ring-emja-sky/25 text-emja-navy shadow-sm';
+                            statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-emja-blue mt-1.5"><i class="fa-solid fa-unlock"></i> Habilitada para cursar</span>`;
+                        } else if (info.status === 'bloqueada') {
+                            cardClasses = 'bg-slate-100/90 border-slate-300 text-slate-500 opacity-85';
+                            statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 mt-1.5"><i class="fa-solid fa-lock"></i> Requiere correlativa</span>`;
+                        }
+
+                        return `
+                            <button type="button" data-node-code="${m.code}" class="map-node-card relative z-10 w-full text-left p-3 rounded-2xl border-2 transition-all cursor-pointer ${cardClasses}">
+                                <p class="text-xs font-bold leading-snug">${m.nombre}</p>
+                                ${statusBadge}
+                            </button>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div class="flex flex-col gap-3 z-10">
+                            <div class="bg-emja-navy text-white text-center py-2 px-3 rounded-xl font-display font-bold text-xs uppercase tracking-wider shadow-xs">
+                                ${anioObj.anio}
+                            </div>
+                            <div class="flex flex-col gap-3">
+                                ${cardsHtml}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                container.innerHTML = `<svg id="mapa-svg-lines" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>${columnsHtml}`;
+
+                const detalleBox = document.getElementById('mapa-detalle-materia');
+                detalleBox.classList.add('hidden');
+
+                container.querySelectorAll('.map-node-card').forEach(nodeBtn => {
+                    nodeBtn.addEventListener('click', () => {
+                        const code = nodeBtn.dataset.nodeCode;
+                        const mat = materiasMap[code];
+                        if (!mat) return;
+
+                        container.querySelectorAll('.map-node-card').forEach(n => n.classList.remove('ring-4', 'ring-emja-amber'));
+                        nodeBtn.classList.add('ring-4', 'ring-emja-amber');
+
+                        const prevNames = (mat.prereq || []).map(c => materiasMap[c]?.nombre || c);
+                        const nextNames = Object.values(materiasMap)
+                            .filter(other => (other.prereq || []).includes(code))
+                            .map(other => `${other.nombre} (${other.anio})`);
+
+                        detalleBox.classList.remove('hidden');
+                        detalleBox.innerHTML = `
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-amber-200/80">
+                                <h4 class="font-display font-bold text-base text-emja-navy">${mat.nombre} <span class="text-xs font-semibold text-emja-blue">(${mat.anio})</span></h4>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1">
+                                <div>
+                                    <p class="font-bold text-slate-700 mb-1"><i class="fa-solid fa-arrow-left text-emja-gold mr-1"></i> Correlativas anteriores (necesarias para cursar):</p>
+                                    <p class="text-slate-600">${prevNames.length > 0 ? prevNames.join(' · ') : 'Sin correlativas previas (Ingreso directo)'}</p>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-slate-700 mb-1"><i class="fa-solid fa-arrow-right text-emja-blue mr-1"></i> Habilita a cursar posteriormente:</p>
+                                    <p class="text-slate-600">${nextNames.length > 0 ? nextNames.join(' · ') : 'Espacio terminal del trayecto'}</p>
+                                </div>
+                            </div>
+                        `;
+
+                        drawCorrelatividadesLines(planId, code);
+                    });
+                });
+
+                requestAnimationFrame(() => drawCorrelatividadesLines(planId, null));
+            }
+
+            function drawCorrelatividadesLines(planId, focusedCode = null) {
+                const container = document.getElementById('mapa-canvas-container');
+                const svg = document.getElementById('mapa-svg-lines');
+                if (!container || !svg) return;
+
+                const materiasMap = getMateriasMapByPlan(planId);
+                const containerRect = container.getBoundingClientRect();
+                svg.setAttribute('width', container.scrollWidth);
+                svg.setAttribute('height', container.scrollHeight);
+
+                const paths = [];
+                Object.values(materiasMap).forEach(mat => {
+                    if (!mat.prereq || mat.prereq.length === 0) return;
+                    const targetEl = container.querySelector(`[data-node-code="${mat.code}"]`);
+                    if (!targetEl) return;
+                    const tRect = targetEl.getBoundingClientRect();
+                    const x2 = tRect.left - containerRect.left;
+                    const y2 = tRect.top - containerRect.top + tRect.height / 2;
+
+                    mat.prereq.forEach(reqCode => {
+                        const sourceEl = container.querySelector(`[data-node-code="${reqCode}"]`);
+                        if (!sourceEl) return;
+                        const sRect = sourceEl.getBoundingClientRect();
+                        const x1 = sRect.right - containerRect.left;
+                        const y1 = sRect.top - containerRect.top + sRect.height / 2;
+
+                        const isHighlighted = focusedCode && (focusedCode === mat.code || focusedCode === reqCode);
+                        const strokeColor = isHighlighted ? '#D99B26' : '#CBD5E1';
+                        const strokeWidth = isHighlighted ? '2.8' : '1.5';
+                        const opacity = focusedCode ? (isHighlighted ? '1' : '0.25') : '0.75';
+
+                        const cx1 = x1 + (x2 - x1) * 0.45;
+                        const cx2 = x2 - (x2 - x1) * 0.45;
+
+                        paths.push(`<path d="M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" opacity="${opacity}" />`);
+                    });
+                });
+
+                svg.innerHTML = paths.join('');
+            }
+
+            document.querySelectorAll('.map-plan-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    renderCorrelatividadesMap(btn.dataset.mapPlan);
+                });
+            });
+
+            window.addEventListener('resize', () => {
+                if (!panelMapa.classList.contains('hidden')) {
+                    drawCorrelatividadesLines(planMapaActual, null);
+                }
+            });
+
+            const cursosGrid = document.getElementById('cursos-grid');
+
+            // Renderiza un año específico dentro del modal interactivo de Plan de Estudios (todas las materias iguales)
+            function renderPlanYearContent(curso, yearIndex) {
+                const yearObj = curso.anios[yearIndex];
+                const tabsContainer = document.getElementById('modal-year-tabs');
+                const metaContainer = document.getElementById('modal-meta');
+
+                tabsContainer.innerHTML = curso.anios.map((item, idx) => `
+                    <button type="button" data-year-idx="${idx}" class="plan-year-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                        idx === yearIndex
+                            ? 'bg-emja-navy text-emja-amber shadow-md'
+                            : 'bg-slate-100 text-slate-700 hover:bg-emja-blue/10 hover:text-emja-blue'
+                    }">
+                        ${item.anio}
+                    </button>
+                `).join('');
+
+                const materiasHtml = yearObj.materias.map(m => {
+                    return `
+                        <li class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200/80">
+                            <i class="fa-solid fa-check text-emja-blue mt-1 text-xs"></i>
+                            <span class="font-semibold text-slate-800 text-xs sm:text-sm">${m.nombre}</span>
+                        </li>
+                    `;
+                }).join('');
+
+                const optativasHtml = yearObj.optativas && yearObj.optativas.length > 0
+                    ? `
+                        <div class="pt-3 mt-3 border-t border-slate-200">
+                            <p class="text-xs font-bold uppercase tracking-wider text-emja-blue mb-2">
+                                <i class="fa-solid fa-list-check mr-1"></i> Materias Optativas (${yearObj.anio})
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                ${yearObj.optativas.map(opt => `
+                                    <span class="px-3 py-1.5 rounded-xl bg-emja-blue/10 text-emja-navy text-xs font-semibold">${opt}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `
+                    : '';
+
+                metaContainer.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-display font-bold text-base text-emja-navy">Materias de ${yearObj.anio}</h4>
+                        <span class="text-xs text-slate-500">${yearObj.materias.length} espacios curriculares</span>
+                    </div>
+                    <ul class="space-y-2">${materiasHtml}</ul>
+                    ${optativasHtml}
+                `;
+
+                tabsContainer.querySelectorAll('.plan-year-tab').forEach(tabBtn => {
+                    tabBtn.addEventListener('click', () => {
+                        renderPlanYearContent(curso, parseInt(tabBtn.dataset.yearIdx, 10));
+                    });
+                });
+            }
+
+            function renderCursos(filtro = 'todos') {
+                const filtrados = filtro === 'todos'
+                    ? ofertaAcademica
+                    : ofertaAcademica.filter(item => item.categoria === filtro);
+
+                cursosGrid.innerHTML = filtrados.map(curso => `
+                    <article class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between gap-3 mb-4">
+                                <span class="px-3 py-1 rounded-full bg-emja-blue/10 text-emja-blue font-bold text-[11px] uppercase tracking-wider">
+                                    ${curso.badge}
+                                </span>
+                                <div class="w-10 h-10 rounded-xl bg-emja-navy text-emja-amber flex items-center justify-center group-hover:bg-emja-amber group-hover:text-emja-navy transition-colors">
+                                    <i class="fa-solid ${curso.icono}"></i>
+                                </div>
+                            </div>
+                            <h3 class="font-display font-bold text-xl text-emja-navy mb-1.5 group-hover:text-emja-blue transition-colors">
+                                ${curso.titulo}
+                            </h3>
+                            <p class="text-xs font-bold text-emja-gold mb-3">${curso.materiaTroncal}</p>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+                                ${curso.resumen}
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span class="text-xs font-medium text-slate-500"><i class="fa-regular fa-clock text-emja-gold mr-1"></i> ${curso.duracion}</span>
+                            <button type="button" data-curso-id="${curso.id}" class="open-curso-btn text-sm font-bold text-emja-blue hover:text-emja-navy inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+                                <span>${curso.anios ? 'Ver plan de estudios' : 'Ver detalle'}</span>
+                                <i class="fa-solid fa-arrow-right text-xs"></i>
+                            </button>
+                        </div>
+                    </article>
+                `).join('');
+
+                document.querySelectorAll('.open-curso-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const curso = ofertaAcademica.find(c => c.id === btn.dataset.cursoId);
+                        if (!curso) return;
+
+                        document.getElementById('modal-badge').textContent = curso.badge;
+                        document.getElementById('modal-title').textContent = curso.titulo;
+                        document.getElementById('modal-desc').textContent = curso.resumen;
+
+                        const tabsContainer = document.getElementById('modal-year-tabs');
+                        const instBox = document.getElementById('modal-instruments-box');
+
+                        if (curso.anios) {
+                            tabsContainer.classList.remove('hidden');
+                            renderPlanYearContent(curso, 0);
+                        } else {
+                            tabsContainer.classList.add('hidden');
+                            tabsContainer.innerHTML = '';
+                            document.getElementById('modal-meta').innerHTML = `
+                                <p><strong class="text-emja-navy">Destinatarios:</strong> ${curso.detalleExtra.destinatarios}</p>
+                                <p><strong class="text-emja-navy">Modalidad:</strong> ${curso.detalleExtra.modalidad}</p>
+                            `;
+                        }
+
+                        if (curso.instrumentos && curso.instrumentos.length > 0) {
+                            instBox.classList.remove('hidden');
+                            instBox.innerHTML = `
+                                <p class="text-xs font-bold uppercase tracking-wider text-emja-navy mb-2">
+                                    <i class="fa-solid fa-guitar text-emja-gold mr-1"></i> Instrumentos Disponibles (${curso.instrumentos.length})
+                                </p>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${curso.instrumentos.map(inst => `<span class="px-2.5 py-1 rounded-lg bg-emja-surface border border-slate-200 text-slate-800 text-xs font-semibold">${inst}</span>`).join('')}
+                                </div>
+                            `;
+                        } else {
+                            instBox.classList.add('hidden');
+                            instBox.innerHTML = '';
+                        }
+
+                        openModal('info-modal');
+                    });
+                });
+            }
+
+            renderCursos('todos');
+
+            // Filtros de categorías
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.classList.remove('bg-emja-navy', 'text-white', 'shadow-md');
+                        b.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+                    });
+                    btn.classList.add('bg-emja-navy', 'text-white', 'shadow-md');
+                    btn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+                    renderCursos(btn.dataset.filter);
+                });
+            });
+
+            // 3. NOVEDADES Y AGENDA CULTURAL
+            const novedadesData = [
+                {
+                    id: 'nov-1',
+                    fecha: 'Inscripciones Abiertas',
+                    categoria: 'Académico',
+                    titulo: 'Pre-Inscripción Plan 668 y Plan F.O.B.A.M.',
+                    resumen: 'Se encuentra habilitada la solicitud de vacantes para niños/as de 6 a 12 años (Plan 668) y jóvenes y adultos desde los 13 hasta +99 años (Plan F.O.B.A.M.).',
+                    detalle: 'Invitamos a la comunidad de Junín de los Andes a realizar su pre-inscripción online o acercarse a la Secretaría de la escuela en turnos mañana, tarde o vespertino para inscribirse en el Plan 668 (1° a 7° grado) o en el Plan F.O.B.A.M. (desde 1° año del secundario hasta +99 años).'
+                },
+                {
+                    id: 'nov-2',
+                    fecha: 'Extracurriculares',
+                    categoria: 'Conjuntos',
+                    titulo: 'Convocatoria: Orquesta Folklórica y Coro Institucional',
+                    resumen: 'Sumate a nuestras dos propuestas extracurriculares institucionales abiertas a estudiantes y miembros de la comunidad.',
+                    detalle: 'La Orquesta Folklórica Institucional y el Coro Institucional mantienen abiertos sus espacios de ensayo semanal para compartir el repertorio popular, patagónico y coral en encuentros y presentaciones locales.'
+                },
+                {
+                    id: 'nov-3',
+                    fecha: 'Extensión Educativa',
+                    categoria: 'Comunidad',
+                    titulo: 'Conciertos Didácticos en Escuelas de la Localidad',
+                    resumen: 'Estudiantes y docentes de la EMJA recorren escuelas primarias y secundarias acercando los instrumentos musicales a la comunidad.',
+                    detalle: 'A través de propuestas interactivas, nuestros estudiantes y docentes presentan las distintas familias de instrumentos musicales y difunden las propuestas del Plan 668 y el Plan F.O.B.A.M.'
+                }
+            ];
+
+            const novedadesGrid = document.getElementById('novedades-grid');
+            novedadesGrid.innerHTML = novedadesData.map(nov => `
+                <article class="bg-emja-surface rounded-3xl p-6 sm:p-7 border border-slate-200/80 hover:border-emja-sky/50 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-xs font-bold mb-3">
+                            <span class="text-emja-blue uppercase tracking-wider">${nov.categoria}</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-emja-gold/20 text-emja-navy">${nov.fecha}</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-emja-navy mb-2.5">${nov.titulo}</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-5">${nov.resumen}</p>
+                    </div>
+                    <button type="button" data-nov-id="${nov.id}" class="open-nov-btn self-start text-sm font-bold text-emja-navy hover:text-emja-blue inline-flex items-center gap-1.5 cursor-pointer">
+                        <span>Leer comunicado</span>
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </article>
+            `).join('');
+
+            document.querySelectorAll('.open-nov-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const nov = novedadesData.find(n => n.id === btn.dataset.novId);
+                    if (!nov) return;
+                    document.getElementById('modal-badge').textContent = `${nov.categoria} · ${nov.fecha}`;
+                    document.getElementById('modal-title').textContent = nov.titulo;
+                    document.getElementById('modal-desc').textContent = nov.detalle;
+                    document.getElementById('modal-year-tabs').classList.add('hidden');
+                    document.getElementById('modal-year-tabs').innerHTML = '';
+                    document.getElementById('modal-instruments-box').classList.add('hidden');
+                    document.getElementById('modal-instruments-box').innerHTML = '';
+                    document.getElementById('modal-meta').innerHTML = `
+                        <p><strong class="text-emja-navy">Lugar:</strong> Mendoza esquina Sarmiento - Barrio Primeros Pobladores, Junín de los Andes</p>
+                        <p><strong class="text-emja-navy">Acceso:</strong> Actividad pública y gratuita</p>
+                    `;
+                    openModal('info-modal');
+                });
+            });
+
+            // Control de Modales
+            function openModal(id) {
+                const modal = document.getElementById(id);
+                if (!modal) return;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            function closeModal(id) {
+                const modal = document.getElementById(id);
+                if (!modal) return;
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            document.getElementById('close-info-modal').addEventListener('click', () => closeModal('info-modal'));
+            document.getElementById('close-info-modal-2').addEventListener('click', () => closeModal('info-modal'));
+            document.getElementById('close-comp-modal').addEventListener('click', () => closeModal('comprobante-modal'));
+
+            ['info-modal', 'comprobante-modal'].forEach(modalId => {
+                const el = document.getElementById(modalId);
+                if (el) {
+                    el.addEventListener('click', (e) => {
+                        if (e.target === el) closeModal(modalId);
+                    });
+                }
+            });
+
+            // 4. MOTOR SONORO WEB AUDIO API (Arpegio institucional)
+            let audioCtx = null;
+
+            function initAudio() {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContext();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }
+
+            function playMusicalNote(freq, duration = 1.1) {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                const filter = audioCtx.createBiquadFilter();
+
+                osc1.type = 'triangle';
+                osc2.type = 'sine';
+                osc1.frequency.setValueAtTime(freq, now);
+                osc2.frequency.setValueAtTime(freq * 2, now);
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(1800, now);
+                gainNode.gain.setValueAtTime(0.001, now);
+                gainNode.gain.linearRampToValueAtTime(0.28, now + 0.02);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc1.connect(filter);
+                osc2.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + duration + 0.1);
+                osc2.stop(now + duration + 0.1);
+            }
+
+            document.getElementById('play-welcome-chord').addEventListener('click', () => {
+                const arpegio = [220.00, 277.18, 329.63, 440.00, 659.25];
+                arpegio.forEach((f, idx) => {
+                    setTimeout(() => playMusicalNote(f, 1.4), idx * 140);
+                });
+            });
+
+            // 5. FORMULARIO DE PRE-INSCRIPCIÓN Y COMPROBANTE
+            const form = document.getElementById('preinscripcion-form');
+            const formError = document.getElementById('form-error');
+            let ultimoComprobanteTexto = '';
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                formError.classList.add('hidden');
+
+                const nombre = document.getElementById('nombre').value.trim();
+                const dni = document.getElementById('dni').value.trim();
+                const edad = document.getElementById('edad').value.trim();
+                const telefono = document.getElementById('telefono').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const trayecto = document.getElementById('trayecto').value;
+                const instrumento = document.getElementById('instrumento').value;
+                const turno = document.getElementById('turno').value;
+                const experiencia = document.getElementById('experiencia').value;
+                const observaciones = document.getElementById('observaciones').value.trim();
+
+                if (!nombre || !dni || !edad || !telefono || !email || !trayecto || !instrumento) {
+                    formError.textContent = 'Por favor, completá todos los campos obligatorios marcados con (*) antes de generar el comprobante.';
+                    formError.classList.remove('hidden');
+                    return;
+                }
+
+                const codigo = 'EMJA-' + Math.floor(100000 + Math.random() * 900000);
+                const fechaHoy = new Date().toLocaleDateString('es-AR');
+
+                document.getElementById('comprobante-contenido').innerHTML = `
+                    <div class="flex justify-between items-center pb-2 border-b border-slate-200">
+                        <span class="text-xs font-bold uppercase text-slate-500">Código de Solicitud</span>
+                        <span class="font-mono font-extrabold text-emja-blue text-base">${codigo}</span>
+                    </div>
+                    <p><strong>Fecha de emisión:</strong> ${fechaHoy}</p>
+                    <p><strong>Postulante:</strong> ${nombre} (DNI: ${dni} · ${edad} años)</p>
+                    <p><strong>Contacto:</strong> ${telefono} · ${email}</p>
+                    <p><strong>Plan / Actividad elegida:</strong> ${trayecto}</p>
+                    <p><strong>Instrumento / Participación:</strong> ${instrumento}</p>
+                    <p><strong>Turno preferido:</strong> ${turno}</p>
+                    <p><strong>Nivel previo:</strong> ${experiencia}</p>
+                    ${observaciones ? `<p><strong>Observaciones:</strong> ${observaciones}</p>` : ''}
+                `;
+
+                ultimoComprobanteTexto = `PRE-INSCRIPCIÓN EMJA (${codigo}) - Fecha: ${fechaHoy} | Estudiante: ${nombre} (DNI ${dni}, ${edad} años) | Plan/Actividad: ${trayecto} | Instrumento/Participación: ${instrumento} | Turno: ${turno} | Tel: ${telefono}`;
+
+                const waMsg = encodeURIComponent(`Hola EMJA, realicé mi pre-inscripción web.\n${ultimoComprobanteTexto}`);
+                document.getElementById('whatsapp-comprobante-btn').href = `https://wa.me/?text=${waMsg}`;
+
+                document.getElementById('copy-feedback').classList.add('hidden');
+                openModal('comprobante-modal');
+            });
+
+            document.getElementById('copiar-comprobante-btn').addEventListener('click', () => {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = ultimoComprobanteTexto;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                document.getElementById('copy-feedback').classList.remove('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
