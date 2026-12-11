@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EMJA | Escuela de Música de Junín de los Andes</title>
     <meta name="description" content="Escuela de Música de Junín de los Andes (EMJA), Neuquén, Patagonia Argentina. Formación musical pública y gratuita: Plan 668 (Niños de 6 a 12 años), Plan F.O.B.A.M. (+13 años), Orquesta Folklórica y Coro Institucional.">
+    <link rel="icon" type="image/png" href="./logo-letras.png">
     
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -133,7 +134,7 @@
                 
                 <!-- LOGO INSTITUCIONAL EMJA -->
                 <a href="#inicio" class="flex items-center gap-3 shrink-0 group focus:outline-none">
-                    <img src="logo-letras.png" alt="Logo EMJA" data-asset="logo-letras.png" class="h-12 sm:h-14 w-auto object-contain shrink-0">
+                    <img src="./logo-letras.png" alt="Logo EMJA" data-asset="logo-letras.png" data-fallback="https://www.emja.edu.ar/wp-content/uploads/2015/09/logo-letras.png" class="h-12 sm:h-14 w-auto object-contain shrink-0">
                     <div class="flex flex-col">
                         <div class="flex items-center gap-1.5">
                             <span class="font-display font-extrabold text-xl tracking-tight text-white group-hover:text-emja-amber transition-colors">EMJA</span>
@@ -193,7 +194,7 @@
     <!-- ==================== HERO SECTION ==================== -->
     <section id="inicio" class="relative bg-emja-navy text-white overflow-hidden">
         <!-- Imagen de fondo real con detección automática de ruta en GitHub/Vercel -->
-        <img src="cropped-IMG-20260611-WA0000.jpg" alt="Volcán Lanín e instrumentos musicales EMJA" data-asset="cropped-IMG-20260611-WA0000.jpg" class="absolute inset-0 z-0 w-full h-full object-cover object-center">
+        <img src="./cropped-IMG-20260611-WA0000.jpg" alt="Volcán Lanín e instrumentos musicales EMJA" data-asset="cropped-IMG-20260611-WA0000.jpg" data-fallback="https://www.emja.edu.ar/wp-content/uploads/2026/06/cropped-IMG-20260611-WA0000.jpg" class="absolute inset-0 z-0 w-full h-full object-cover object-center">
         <!-- Capa de contraste equilibrada para que se luzca la ilustración y el texto centrado sea nítido -->
         <div class="absolute inset-0 z-0 bg-gradient-to-b from-emja-navy/75 via-emja-navy/65 to-emja-navy/85"></div>
 
@@ -908,7 +909,7 @@
                 <!-- Marca Footer -->
                 <div class="lg:col-span-2 space-y-4">
                     <div class="flex items-center gap-3">
-                        <img src="logo-letras.png" alt="Logo EMJA" data-asset="logo-letras.png" class="h-14 w-auto object-contain shrink-0">
+                        <img src="./logo-letras.png" alt="Logo EMJA" data-asset="logo-letras.png" data-fallback="https://www.emja.edu.ar/wp-content/uploads/2015/09/logo-letras.png" class="h-14 w-auto object-contain shrink-0">
                         <div>
                             <span class="font-display font-extrabold text-xl text-white block">EMJA</span>
                             <span class="text-xs text-slate-400">Escuela de Música de Junín de los Andes</span>
@@ -1018,26 +1019,34 @@
     <!-- ==================== JAVASCRIPT INTERACTIVO ==================== -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Resolución automática de rutas de imágenes locales en GitHub / Vercel
+            // Resolución automática de rutas de imágenes locales en GitHub / Vercel con respaldo oficial
             document.querySelectorAll('img[data-asset]').forEach(img => {
                 const fileName = img.getAttribute('data-asset');
+                const fallbackUrl = img.getAttribute('data-fallback');
                 const candidates = [
-                    fileName,
                     './' + fileName,
+                    fileName,
                     '/' + fileName,
                     'img/' + fileName,
                     'images/' + fileName,
                     'assets/' + fileName,
                     'public/' + fileName
                 ];
+                if (fallbackUrl) candidates.push(fallbackUrl);
+
                 let attempt = 1;
-                img.addEventListener('error', () => {
+                const tryNext = () => {
                     if (attempt < candidates.length) {
                         img.src = candidates[attempt++];
                     } else {
                         img.classList.add('hidden');
                     }
-                });
+                };
+
+                img.addEventListener('error', tryNext);
+                if (img.complete && img.naturalWidth === 0) {
+                    tryNext();
+                }
             });
 
             // Año actual en footer
