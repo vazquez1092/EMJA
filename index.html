@@ -129,22 +129,22 @@
     <!-- ==================== BARRA DE NAVEGACIÓN STICKY ==================== -->
     <header id="navbar" class="sticky top-0 z-50 bg-emja-navy/95 backdrop-blur-md border-b border-white/10 transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
+            <div class="flex items-center justify-between h-20 gap-4">
                 
-                <!-- LOGO INSTITUCIONAL EMJA (Únicamente el archivo logo-letras.png, sin SVG renderizado) -->
-                <a href="#inicio" class="flex items-center gap-3.5 group focus:outline-none">
-                    <img src="./logo-letras.png" alt="Logo EMJA" class="h-14 w-auto object-contain">
+                <!-- LOGO INSTITUCIONAL EMJA -->
+                <a href="#inicio" class="flex items-center gap-3 shrink-0 group focus:outline-none">
+                    <img src="logo-letras.png" alt="Logo EMJA" data-asset="logo-letras.png" class="h-12 sm:h-14 w-auto object-contain shrink-0">
                     <div class="flex flex-col">
                         <div class="flex items-center gap-1.5">
                             <span class="font-display font-extrabold text-xl tracking-tight text-white group-hover:text-emja-amber transition-colors">EMJA</span>
                             <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-emja-gold/20 text-emja-amber rounded border border-emja-gold/30">Neuquén</span>
                         </div>
-                        <span class="text-xs text-slate-300 font-medium leading-tight">Escuela de Música · Junín de los Andes</span>
+                        <span class="text-[11px] sm:text-xs text-slate-300 font-medium leading-tight whitespace-nowrap">Escuela de Música · Junín de los Andes</span>
                     </div>
                 </a>
 
                 <!-- Navegación Desktop -->
-                <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-200">
+                <nav class="hidden xl:flex items-center gap-5 text-sm font-medium text-slate-200 whitespace-nowrap">
                     <a href="#inicio" class="hover:text-emja-amber transition-colors py-2">Inicio</a>
                     <a href="#oferta" class="hover:text-emja-amber transition-colors py-2">Oferta Académica</a>
                     <a href="#estudiantes" class="hover:text-emja-amber transition-colors py-2 inline-flex items-center gap-1.5 text-emja-amber font-semibold">
@@ -158,20 +158,20 @@
                 </nav>
 
                 <!-- Botón CTA Desktop & Menú Móvil -->
-                <div class="flex items-center gap-3">
-                    <a href="#inscripciones" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emja-gold to-emja-amber text-emja-navy font-bold text-sm shadow-md hover:shadow-emja-gold/30 hover:brightness-105 transition-all">
+                <div class="flex items-center gap-3 shrink-0">
+                    <a href="#inscripciones" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emja-gold to-emja-amber text-emja-navy font-bold text-sm whitespace-nowrap shadow-md hover:shadow-emja-gold/30 hover:brightness-105 transition-all">
                         <i class="fa-solid fa-file-signature"></i>
                         <span>Pre-Inscripción</span>
                     </a>
-                    <button id="mobile-menu-btn" type="button" class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 focus:outline-none" aria-label="Abrir menú principal" aria-expanded="false">
+                    <button id="mobile-menu-btn" type="button" class="xl:hidden inline-flex items-center justify-center p-2.5 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 focus:outline-none" aria-label="Abrir menú principal" aria-expanded="false">
                         <i class="fa-solid fa-bars text-xl" id="mobile-menu-icon"></i>
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- Menú Desplegable Móvil -->
-        <div id="mobile-menu" class="hidden lg:hidden bg-emja-navyLight border-t border-white/10 px-4 pt-3 pb-6 space-y-2 shadow-2xl">
+        <!-- Menú Desplegable Móvil / Tablet -->
+        <div id="mobile-menu" class="hidden xl:hidden bg-emja-navyLight border-t border-white/10 px-4 pt-3 pb-6 space-y-2 shadow-2xl">
             <a href="#inicio" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-white hover:bg-white/10">Inicio</a>
             <a href="#oferta" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-white hover:bg-white/10">Oferta Académica y Planes</a>
             <a href="#estudiantes" class="mobile-link block px-4 py-3 rounded-xl text-base font-bold text-emja-amber bg-white/5 hover:bg-white/10">
@@ -191,14 +191,15 @@
     </header>
 
     <!-- ==================== HERO SECTION ==================== -->
-    <section id="inicio" class="relative bg-emja-navy text-white overflow-hidden bg-cover bg-center bg-no-repeat" style="background-image: url('./cropped-IMG-20260611-WA0000.jpg');">
-        <!-- Capa de contraste suave para que se aprecie el paisaje e instrumentos y se lea el texto -->
-        <div class="absolute inset-0 z-0 bg-gradient-to-r from-emja-navy/85 via-emja-navy/60 to-emja-navy/25"></div>
-        <div class="absolute inset-0 z-0 bg-gradient-to-t from-emja-navy/80 via-transparent to-emja-navy/35"></div>
+    <section id="inicio" class="relative bg-emja-navy text-white overflow-hidden">
+        <!-- Imagen de fondo real con detección automática de ruta en GitHub/Vercel -->
+        <img src="cropped-IMG-20260611-WA0000.jpg" alt="Volcán Lanín e instrumentos musicales EMJA" data-asset="cropped-IMG-20260611-WA0000.jpg" class="absolute inset-0 z-0 w-full h-full object-cover object-center">
+        <!-- Capa de contraste equilibrada para que se luzca la ilustración y el texto centrado sea nítido -->
+        <div class="absolute inset-0 z-0 bg-gradient-to-b from-emja-navy/75 via-emja-navy/65 to-emja-navy/85"></div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-32 relative z-10">
-            <div class="max-w-3xl space-y-6 text-center lg:text-left">
-                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emja-navy/60 border border-white/20 backdrop-blur-sm text-emja-amber text-xs sm:text-sm font-semibold">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-32 relative z-10 flex flex-col items-center justify-center text-center">
+            <div class="max-w-4xl mx-auto space-y-6 flex flex-col items-center">
+                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emja-navy/65 border border-white/20 backdrop-blur-sm text-emja-amber text-xs sm:text-sm font-semibold">
                     <span class="w-2 h-2 rounded-full bg-emja-amber animate-ping"></span>
                     <span>Educación Artística Pública y Gratuita · Consejo Provincial de Educación</span>
                 </div>
@@ -207,23 +208,23 @@
                     Formación musical pública y artística en el corazón de la <span class="text-transparent bg-clip-text bg-gradient-to-r from-emja-amber via-amber-300 to-emja-sky">Patagonia</span>
                 </h1>
 
-                <p class="text-base sm:text-lg text-slate-100 max-w-2xl mx-auto lg:mx-0 leading-relaxed drop-shadow-sm">
+                <p class="text-base sm:text-lg text-slate-100 max-w-3xl mx-auto leading-relaxed drop-shadow-sm">
                     En la <strong class="text-white">Escuela de Música de Junín de los Andes (EMJA)</strong> acompañamos vocaciones musicales desde la infancia con el <strong class="text-white">Plan 668 (Niños/as de 6 a 12 años)</strong> y la <strong class="text-white">Formación Básica en Música – F.O.B.A.M. (+13 años)</strong> en sus tres orientaciones: <strong class="text-white">Plan 530 (Instrumento)</strong>, <strong class="text-white">Plan 532 (Canto Académico)</strong> y <strong class="text-white">Plan 533 (Canto Popular)</strong>, junto a nuestra <strong class="text-white">Orquesta Folklórica</strong> y el <strong class="text-white">Coro Institucional</strong>.
                 </p>
 
-                <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2 w-full sm:w-auto">
                     <a href="#oferta" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-gradient-to-r from-emja-gold to-emja-amber text-emja-navy font-bold text-base shadow-xl shadow-emja-gold/20 hover:scale-[1.02] transition-all">
                         <i class="fa-solid fa-guitar"></i>
                         <span>Explorar Planes y Extracurriculares</span>
                     </a>
-                    <a href="#estudiantes" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-emja-navy/60 hover:bg-emja-navy/80 text-white font-semibold text-base border border-white/25 backdrop-blur-sm transition-all">
+                    <a href="#estudiantes" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-emja-navy/65 hover:bg-emja-navy/85 text-white font-semibold text-base border border-white/25 backdrop-blur-sm transition-all">
                         <i class="fa-solid fa-graduation-cap text-emja-amber"></i>
                         <span>Notas y Correlatividades</span>
                     </a>
                 </div>
 
-                <!-- Indicadores rápidos -->
-                <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/20 max-w-lg mx-auto lg:mx-0">
+                <!-- Indicadores rápidos centrados -->
+                <div class="grid grid-cols-3 gap-6 sm:gap-10 pt-8 border-t border-white/20 w-full max-w-xl mx-auto">
                     <div>
                         <p class="font-display font-extrabold text-2xl sm:text-3xl text-emja-amber">4 Planes</p>
                         <p class="text-xs sm:text-sm text-slate-200">668 · 530 · 532 · 533</p>
@@ -907,7 +908,7 @@
                 <!-- Marca Footer -->
                 <div class="lg:col-span-2 space-y-4">
                     <div class="flex items-center gap-3">
-                        <img src="./logo-letras.png" alt="Logo EMJA" class="h-14 w-auto object-contain">
+                        <img src="logo-letras.png" alt="Logo EMJA" data-asset="logo-letras.png" class="h-14 w-auto object-contain shrink-0">
                         <div>
                             <span class="font-display font-extrabold text-xl text-white block">EMJA</span>
                             <span class="text-xs text-slate-400">Escuela de Música de Junín de los Andes</span>
@@ -1017,6 +1018,28 @@
     <!-- ==================== JAVASCRIPT INTERACTIVO ==================== -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // Resolución automática de rutas de imágenes locales en GitHub / Vercel
+            document.querySelectorAll('img[data-asset]').forEach(img => {
+                const fileName = img.getAttribute('data-asset');
+                const candidates = [
+                    fileName,
+                    './' + fileName,
+                    '/' + fileName,
+                    'img/' + fileName,
+                    'images/' + fileName,
+                    'assets/' + fileName,
+                    'public/' + fileName
+                ];
+                let attempt = 1;
+                img.addEventListener('error', () => {
+                    if (attempt < candidates.length) {
+                        img.src = candidates[attempt++];
+                    } else {
+                        img.classList.add('hidden');
+                    }
+                });
+            });
+
             // Año actual en footer
             const yearEl = document.getElementById('current-year');
             if (yearEl) yearEl.textContent = new Date().getFullYear();
