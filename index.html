@@ -1802,10 +1802,10 @@
                 }
                 const num = parseFloat(text.replace(',', '.'));
                 if (!Number.isNaN(num)) {
-                    if (num >= 6 && num <= 10) {
+                    if (num >= 7 && num <= 10) {
                         return { estado: 'Aprobada', statusKey: 'aprobada', numeric: num, display: text };
                     }
-                    if (num >= 0 && num < 6) {
+                    if (num >= 0 && num < 7) {
                         return { estado: 'Desaprobada', statusKey: 'desaprobada', numeric: num, display: text };
                     }
                     // Valores fuera de escala estándar (p.ej. error de tipeo en planilla)
@@ -2266,8 +2266,9 @@
                         const code = r.code || mapSubjectToPlanCode(r.materia, planId);
                         if (!code) return;
                         const gradeInfo = classifyGrade(r.calificacion ?? r.nota);
+                        if (gradeInfo.statusKey === 'desaprobada') return;
                         const prev = registrosMap[code];
-                        // Priorizar Aprobada por sobre cursando/desaprobada si el estudiante cursó la materia más de una vez
+                        // Priorizar Aprobada por sobre cursando si el estudiante cursó la materia más de una vez
                         if (!prev || gradeInfo.statusKey === 'aprobada') {
                             registrosMap[code] = {
                                 estado: gradeInfo.statusKey === 'aprobada' ? 'Aprobada' : 'En curso',
