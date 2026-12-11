@@ -145,7 +145,7 @@
                 </a>
 
                 <!-- Navegación Desktop -->
-                <nav class="hidden xl:flex items-center gap-3.5 2xl:gap-5 text-[13px] 2xl:text-sm font-medium text-slate-200 whitespace-nowrap">
+                <nav class="hidden xl:flex items-center gap-5 text-sm font-medium text-slate-200 whitespace-nowrap">
                     <a href="#inicio" class="hover:text-emja-amber transition-colors py-2">Inicio</a>
                     <a href="#oferta" class="hover:text-emja-amber transition-colors py-2">Oferta Académica</a>
                     <a href="#estudiantes" class="hover:text-emja-amber transition-colors py-2 inline-flex items-center gap-1.5 text-emja-amber font-semibold">
@@ -159,12 +159,8 @@
                 </nav>
 
                 <!-- Botón CTA Desktop & Menú Móvil -->
-                <div class="flex items-center gap-2 shrink-0">
-                    <button id="open-admin-nav-btn" type="button" title="Acceso Administrador para carga de notas" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 font-semibold text-xs whitespace-nowrap transition-all cursor-pointer">
-                        <i class="fa-solid fa-user-shield text-emja-amber"></i>
-                        <span>Admin</span>
-                    </button>
-                    <a href="#inscripciones" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emja-gold to-emja-amber text-emja-navy font-bold text-xs 2xl:text-sm whitespace-nowrap shadow-md hover:shadow-emja-gold/30 hover:brightness-105 transition-all">
+                <div class="flex items-center gap-3 shrink-0">
+                    <a href="#inscripciones" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emja-gold to-emja-amber text-emja-navy font-bold text-sm whitespace-nowrap shadow-md hover:shadow-emja-gold/30 hover:brightness-105 transition-all">
                         <i class="fa-solid fa-file-signature"></i>
                         <span>Pre-Inscripción</span>
                     </a>
@@ -182,9 +178,6 @@
             <a href="#estudiantes" class="mobile-link block px-4 py-3 rounded-xl text-base font-bold text-emja-amber bg-white/5 hover:bg-white/10">
                 <i class="fa-solid fa-graduation-cap mr-2"></i>Portal Estudiantes: Notas y Correlatividades
             </a>
-            <button id="open-admin-mobile-btn" type="button" class="mobile-link w-full text-left block px-4 py-3 rounded-xl text-base font-semibold text-sky-200 bg-white/5 hover:bg-white/10 cursor-pointer">
-                <i class="fa-solid fa-user-shield text-emja-amber mr-2"></i>Acceso Administrador (Carga de Notas)
-            </button>
             <a href="#inscripciones" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-white hover:bg-white/10">Inscripciones y Requisitos</a>
             <a href="#institucional" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-white hover:bg-white/10">Sobre la EMJA</a>
             <a href="#novedades" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-white hover:bg-white/10">Novedades y Agenda</a>
@@ -367,6 +360,18 @@
                 </p>
             </div>
 
+            <!-- Barra superior exclusiva de la ruta /admin -->
+            <div id="admin-route-topbar" class="hidden mb-6 items-center justify-between gap-3 bg-white/10 border border-white/15 rounded-2xl px-4 py-3 text-xs sm:text-sm">
+                <span class="inline-flex items-center gap-2 font-semibold text-emja-amber">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Modo Administración EMJA (/admin)</span>
+                </span>
+                <a href="/" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Volver al sitio público</span>
+                </a>
+            </div>
+
             <!-- Pestañas internas de la sección Estudiantes -->
             <div class="flex flex-wrap items-center justify-center gap-3 mb-8" role="tablist">
                 <button type="button" id="tab-btn-notas" class="est-tab-btn px-6 py-3 rounded-2xl text-sm font-bold bg-emja-amber text-emja-navy shadow-lg transition-all cursor-pointer flex items-center gap-2">
@@ -377,7 +382,7 @@
                     <i class="fa-solid fa-diagram-project"></i>
                     <span>Mapa Interactivo de Correlatividades</span>
                 </button>
-                <button type="button" id="tab-btn-admin" class="est-tab-btn px-6 py-3 rounded-2xl text-sm font-semibold bg-white/10 text-white border border-white/15 hover:bg-white/15 transition-all cursor-pointer flex items-center gap-2">
+                <button type="button" id="tab-btn-admin" class="hidden est-tab-btn px-6 py-3 rounded-2xl text-sm font-semibold bg-white/10 text-white border border-white/15 hover:bg-white/15 transition-all cursor-pointer items-center gap-2">
                     <i class="fa-solid fa-user-shield"></i>
                     <span>Acceso Administrador</span>
                 </button>
@@ -1356,14 +1361,17 @@
     <!-- ==================== JAVASCRIPT INTERACTIVO ==================== -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // Detección de ruta privada de administrador (/admin)
+            const isAdminRoute = /^\/admin(\/|\/index\.html|\.html)?$/i.test(window.location.pathname);
+
             // Resolución automática de rutas de imágenes locales en GitHub / Vercel con respaldo oficial
             document.querySelectorAll('img[data-asset]').forEach(img => {
                 const fileName = img.getAttribute('data-asset');
                 const fallbackUrl = img.getAttribute('data-fallback');
                 const candidates = [
+                    '/' + fileName,
                     './' + fileName,
                     fileName,
-                    '/' + fileName,
                     'img/' + fileName,
                     'images/' + fileName,
                     'assets/' + fileName,
@@ -1371,7 +1379,7 @@
                 ];
                 if (fallbackUrl) candidates.push(fallbackUrl);
 
-                let attempt = 1;
+                let attempt = 0;
                 const tryNext = () => {
                     if (attempt < candidates.length) {
                         img.src = candidates[attempt++];
@@ -1381,7 +1389,10 @@
                 };
 
                 img.addEventListener('error', tryNext);
-                if (img.complete && img.naturalWidth === 0) {
+                if (isAdminRoute && window.location.pathname.endsWith('/')) {
+                    attempt = 1;
+                    img.src = '/' + fileName;
+                } else if (img.complete && img.naturalWidth === 0) {
                     tryNext();
                 }
             });
@@ -2313,35 +2324,27 @@
             }
 
             function switchEstudiantesTab(target) {
-                panelNotas.classList.toggle('hidden', target !== 'notas');
-                panelMapa.classList.toggle('hidden', target !== 'mapa');
-                panelAdmin.classList.toggle('hidden', target !== 'admin');
+                const safeTarget = (target === 'admin' && !isAdminRoute) ? 'notas' : target;
+                panelNotas.classList.toggle('hidden', safeTarget !== 'notas');
+                panelMapa.classList.toggle('hidden', safeTarget !== 'mapa');
+                panelAdmin.classList.toggle('hidden', safeTarget !== 'admin');
 
-                setTabVisual(tabBtnNotas, target === 'notas');
-                setTabVisual(tabBtnMapa, target === 'mapa');
-                setTabVisual(tabBtnAdmin, target === 'admin');
+                setTabVisual(tabBtnNotas, safeTarget === 'notas');
+                setTabVisual(tabBtnMapa, safeTarget === 'mapa');
+                setTabVisual(tabBtnAdmin, safeTarget === 'admin');
 
-                if (target === 'mapa') {
+                if (safeTarget === 'mapa') {
                     renderCorrelatividadesMap(planMapaActual);
-                } else if (target === 'admin') {
+                } else if (safeTarget === 'admin') {
                     refreshAdminView();
                 }
             }
 
             tabBtnNotas.addEventListener('click', () => switchEstudiantesTab('notas'));
             tabBtnMapa.addEventListener('click', () => switchEstudiantesTab('mapa'));
-            tabBtnAdmin.addEventListener('click', () => switchEstudiantesTab('admin'));
-
-            // Accesos rápidos a Admin desde la barra de navegación
-            ['open-admin-nav-btn', 'open-admin-mobile-btn'].forEach(btnId => {
-                const btn = document.getElementById(btnId);
-                if (btn) {
-                    btn.addEventListener('click', () => {
-                        switchEstudiantesTab('admin');
-                        document.getElementById('estudiantes')?.scrollIntoView({ behavior: 'smooth' });
-                    });
-                }
-            });
+            if (isAdminRoute && tabBtnAdmin) {
+                tabBtnAdmin.addEventListener('click', () => switchEstudiantesTab('admin'));
+            }
 
             // Renderiza la ficha completa de calificaciones del estudiante
             function renderStudentResult(st) {
@@ -3104,6 +3107,32 @@
             if (admOpenSheetLink) admOpenSheetLink.href = initialSheetUrl;
             rebuildStudentsIndex();
             syncFromGoogleSheet(initialSheetUrl, false);
+
+            // Activar vista exclusiva de Administrador únicamente en la ruta /admin
+            if (isAdminRoute) {
+                document.title = 'EMJA | Acceso Administrador';
+                ['inicio', 'oferta', 'inscripciones', 'institucional', 'novedades', 'contacto'].forEach(secId => {
+                    const sec = document.getElementById(secId);
+                    if (sec) sec.classList.add('hidden');
+                });
+                // Redirigir enlaces de anclaje del header/footer al sitio público "/"
+                document.querySelectorAll('header a[href^="#"], footer a[href^="#"]').forEach(link => {
+                    const hash = link.getAttribute('href');
+                    if (hash && hash !== '#') {
+                        link.setAttribute('href', '/' + hash);
+                    }
+                });
+                const adminTopbar = document.getElementById('admin-route-topbar');
+                if (adminTopbar) {
+                    adminTopbar.classList.remove('hidden');
+                    adminTopbar.classList.add('flex');
+                }
+                if (tabBtnAdmin) {
+                    tabBtnAdmin.classList.remove('hidden');
+                    tabBtnAdmin.classList.add('flex');
+                }
+                switchEstudiantesTab('admin');
+            }
 
             // Renderizado del Mapa Interactivo de Correlatividades con Líneas SVG
             function renderCorrelatividadesMap(planId) {
