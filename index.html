@@ -356,50 +356,90 @@
                     Portal de Estudiantes: Notas y Correlatividades
                 </h2>
                 <p class="text-slate-300 text-base sm:text-lg">
-                    Consultá tus calificaciones ingresando tu <strong class="text-white">número de DNI</strong> y visualizá en el <strong class="text-emja-amber">Mapa Interactivo de Correlatividades</strong> qué materias ya aprobaste y cuáles tenés habilitadas para seguir avanzando.
+                    Consultá tus calificaciones ingresando tu <strong class="text-white">DNI</strong> o tu <strong class="text-white">Apellido y Nombre</strong>, y visualizá en el <strong class="text-emja-amber">Mapa Interactivo de Correlatividades</strong> qué materias ya aprobaste y cuáles tenés habilitadas para seguir avanzando.
                 </p>
+            </div>
+
+            <!-- Barra superior exclusiva de la ruta /admin -->
+            <div id="admin-route-topbar" class="hidden mb-6 items-center justify-between gap-3 bg-white/10 border border-white/15 rounded-2xl px-4 py-3 text-xs sm:text-sm">
+                <span class="inline-flex items-center gap-2 font-semibold text-emja-amber">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Modo Administración EMJA (/admin)</span>
+                </span>
+                <a href="/" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-colors">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Volver al sitio público</span>
+                </a>
             </div>
 
             <!-- Pestañas internas de la sección Estudiantes -->
             <div class="flex flex-wrap items-center justify-center gap-3 mb-8" role="tablist">
                 <button type="button" id="tab-btn-notas" class="est-tab-btn px-6 py-3 rounded-2xl text-sm font-bold bg-emja-amber text-emja-navy shadow-lg transition-all cursor-pointer flex items-center gap-2">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <span>Consultar Mis Notas por DNI</span>
+                    <span>Consultar Mis Notas</span>
                 </button>
                 <button type="button" id="tab-btn-mapa" class="est-tab-btn px-6 py-3 rounded-2xl text-sm font-semibold bg-white/10 text-white border border-white/15 hover:bg-white/15 transition-all cursor-pointer flex items-center gap-2">
-                    <i class="fa-solid fa-diagram-project text-emja-sky"></i>
+                    <i class="fa-solid fa-diagram-project"></i>
                     <span>Mapa Interactivo de Correlatividades</span>
+                </button>
+                <button type="button" id="tab-btn-admin" class="hidden est-tab-btn px-6 py-3 rounded-2xl text-sm font-semibold bg-white/10 text-white border border-white/15 hover:bg-white/15 transition-all cursor-pointer items-center gap-2">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Acceso Administrador</span>
                 </button>
             </div>
 
-            <!-- PANEL 1: BUSCADOR DE NOTAS POR DNI -->
+            <!-- PANEL 1: BUSCADOR DE NOTAS POR DNI O APELLIDO Y NOMBRE -->
             <div id="panel-notas" class="space-y-8">
-                <div class="max-w-2xl mx-auto bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-6 sm:p-8 shadow-xl">
+                <div class="max-w-3xl mx-auto bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-6 sm:p-8 shadow-xl">
                     <form id="dni-search-form" class="space-y-4">
-                        <label for="dni-input" class="block text-xs font-bold uppercase tracking-wider text-emja-amber">
-                            Ingresá tu Número de DNI (sin puntos ni espacios)
-                        </label>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <label for="dni-input" class="block text-xs font-bold uppercase tracking-wider text-emja-amber">
+                                Ingresá tu DNI o Apellido y Nombre
+                            </label>
+                            <div id="db-status-bar" class="inline-flex items-center gap-2 text-[11px] font-medium text-slate-300">
+                                <span id="db-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                                <span id="db-status-text">Sincronizando calificaciones...</span>
+                            </div>
+                        </div>
                         <div class="flex flex-col sm:flex-row gap-3">
                             <div class="relative flex-1">
-                                <i class="fa-solid fa-id-card absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                                <input type="text" id="dni-input" inputmode="numeric" pattern="[0-9]*" placeholder="Ej: 45123456" class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white text-emja-navy font-bold text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emja-amber">
+                                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="text" id="dni-input" autocomplete="off" placeholder="Ej: 45123456 o Ferrer Claudia" class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white text-emja-navy font-bold text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emja-amber">
                             </div>
-                            <button type="submit" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emja-gold to-emja-amber text-emja-navy font-extrabold text-sm shadow-lg hover:brightness-105 transition-all cursor-pointer flex items-center justify-center gap-2">
+                            <button type="submit" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emja-gold to-emja-amber text-emja-navy font-extrabold text-sm shadow-lg hover:brightness-105 transition-all cursor-pointer flex items-center justify-center gap-2 shrink-0">
                                 <i class="fa-solid fa-search"></i>
                                 <span>Buscar Notas</span>
                             </button>
                         </div>
 
-                        <!-- DNIs de demostración para probar el sistema -->
-                        <div class="pt-2 flex flex-wrap items-center gap-2 text-xs text-slate-300">
-                            <span class="text-slate-400">Ejemplos de prueba:</span>
-                            <button type="button" data-demo-dni="45123456" class="demo-dni-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-emja-sky/30 text-white font-mono transition-colors cursor-pointer">45123456 (Plan 530)</button>
-                            <button type="button" data-demo-dni="38987654" class="demo-dni-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-emja-sky/30 text-white font-mono transition-colors cursor-pointer">38987654 (Plan 533)</button>
-                            <button type="button" data-demo-dni="52345678" class="demo-dni-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-emja-sky/30 text-white font-mono transition-colors cursor-pointer">52345678 (Plan 668)</button>
+                        <!-- Búsquedas rápidas de ejemplo -->
+                        <div class="pt-1 flex flex-wrap items-center gap-2 text-xs text-slate-300">
+                            <span class="text-slate-400">Búsqueda rápida:</span>
+                            <button type="button" data-demo-query="FERRER CLAUDIA" class="demo-dni-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-emja-sky/30 text-white transition-colors cursor-pointer">Ferrer Claudia</button>
+                            <button type="button" data-demo-query="CANET HORACIO" class="demo-dni-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-emja-sky/30 text-white transition-colors cursor-pointer">Canet Horacio</button>
+                            <button type="button" data-demo-query="ACUÑA" class="demo-dni-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-emja-sky/30 text-white transition-colors cursor-pointer">Acuña (varios)</button>
+                            <span class="text-slate-400 text-[11px] ml-auto hidden sm:inline">Acepta DNI sin puntos o parte del apellido/nombre</span>
                         </div>
                     </form>
 
                     <div id="dni-search-feedback" class="hidden mt-4 p-3.5 rounded-2xl bg-red-500/20 border border-red-400/40 text-red-200 text-sm"></div>
+                </div>
+
+                <!-- Selector cuando hay múltiples coincidencias por Apellido y Nombre -->
+                <div id="student-matches-box" class="hidden max-w-4xl mx-auto bg-white text-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                        <div>
+                            <h3 class="font-display font-extrabold text-lg text-emja-navy flex items-center gap-2">
+                                <i class="fa-solid fa-users text-emja-blue"></i>
+                                <span id="student-matches-title">Seleccioná tu nombre de la lista</span>
+                            </h3>
+                            <p class="text-xs text-slate-500">Encontramos varios estudiantes que coinciden con tu búsqueda. Hacé clic en tu registro para ver tus calificaciones.</p>
+                        </div>
+                        <button type="button" id="close-matches-btn" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">
+                            Limpiar
+                        </button>
+                    </div>
+                    <div id="student-matches-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-80 overflow-y-auto pr-1"></div>
                 </div>
 
                 <!-- Resultado de la búsqueda del estudiante -->
@@ -421,15 +461,19 @@
 
                         <div class="flex flex-wrap items-center gap-3">
                             <div class="bg-emja-surface px-4 py-2.5 rounded-2xl border border-slate-200 text-center">
-                                <p class="text-[11px] font-bold uppercase text-slate-400">Avance del Plan</p>
-                                <p id="st-progreso-texto" class="font-display font-extrabold text-lg text-emja-navy">0%</p>
+                                <p class="text-[11px] font-bold uppercase text-slate-400">Aprobadas</p>
+                                <p id="st-aprobadas-texto" class="font-display font-extrabold text-lg text-emerald-700">0</p>
+                            </div>
+                            <div class="bg-emja-surface px-4 py-2.5 rounded-2xl border border-slate-200 text-center">
+                                <p class="text-[11px] font-bold uppercase text-slate-400">Promedio</p>
+                                <p id="st-progreso-texto" class="font-display font-extrabold text-lg text-emja-navy">—</p>
                             </div>
                             <button type="button" id="ver-en-mapa-btn" class="px-5 py-3 rounded-2xl bg-emja-navy hover:bg-emja-blue text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer flex items-center gap-2">
                                 <i class="fa-solid fa-diagram-project text-emja-amber"></i>
                                 <span>Ver en Mapa de Correlatividades</span>
                             </button>
                             <button type="button" id="limpiar-estudiante-btn" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all cursor-pointer">
-                                Cerrar sesión DNI
+                                Nueva búsqueda
                             </button>
                         </div>
                     </div>
@@ -438,23 +482,26 @@
                     <div id="st-proximas-box" class="bg-sky-50 border border-sky-200 rounded-2xl p-4 sm:p-5">
                         <h4 class="font-display font-bold text-sm sm:text-base text-emja-navy flex items-center gap-2 mb-2.5">
                             <i class="fa-solid fa-unlock-keyhole text-emja-blue"></i>
-                            <span>Materias habilitadas para cursar y seguir avanzando:</span>
+                            <span id="st-proximas-title">Materias habilitadas para cursar y seguir avanzando:</span>
                         </h4>
                         <div id="st-proximas-list" class="flex flex-wrap gap-2"></div>
                     </div>
 
                     <!-- Tabla de Calificaciones e Historial Académico -->
                     <div>
-                        <h4 class="font-display font-bold text-base text-emja-navy mb-3">Detalle de Calificaciones y Estado por Materia</h4>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <h4 class="font-display font-bold text-base text-emja-navy">Historial de Calificaciones Registradas</h4>
+                            <span id="st-total-registros-badge" class="text-xs font-semibold text-slate-500"></span>
+                        </div>
                         <div class="overflow-x-auto rounded-2xl border border-slate-200">
                             <table class="w-full text-left border-collapse text-sm">
                                 <thead>
                                     <tr class="bg-emja-navy text-white text-xs uppercase tracking-wider">
                                         <th class="py-3.5 px-4">Año</th>
-                                        <th class="py-3.5 px-4">Espacio Curricular</th>
+                                        <th class="py-3.5 px-4">Materia / Espacio Curricular</th>
                                         <th class="py-3.5 px-4">Estado</th>
-                                        <th class="py-3.5 px-4 text-center">Nota Final</th>
-                                        <th class="py-3.5 px-4">Ciclo / Obs.</th>
+                                        <th class="py-3.5 px-4 text-center">Calificación</th>
+                                        <th class="py-3.5 px-4">Docente / Detalle</th>
                                     </tr>
                                 </thead>
                                 <tbody id="st-notas-tbody" class="divide-y divide-slate-200 bg-white">
@@ -488,14 +535,14 @@
                         </div>
                     </div>
 
-                    <!-- Banner de estudiante activo en el mapa (si hay DNI cargado) -->
+                    <!-- Banner de estudiante activo en el mapa (si hay estudiante cargado) -->
                     <div id="mapa-student-banner" class="hidden flex-col sm:flex-row sm:items-center justify-between gap-3 bg-emja-navy text-white px-5 py-3.5 rounded-2xl">
                         <div class="flex items-center gap-3 text-sm">
                             <i class="fa-solid fa-user-check text-emja-amber"></i>
                             <span id="mapa-student-banner-text"></span>
                         </div>
                         <button type="button" id="mapa-clear-student-btn" class="text-xs font-bold text-emja-amber hover:underline self-start sm:self-auto cursor-pointer">
-                            Ver mapa general sin DNI
+                            Ver mapa general sin estudiante
                         </button>
                     </div>
 
@@ -506,7 +553,7 @@
                             <span class="w-3 h-3 rounded-full bg-emerald-500"></span> Aprobada
                         </span>
                         <span class="inline-flex items-center gap-1.5 text-amber-700">
-                            <span class="w-3 h-3 rounded-full bg-amber-400"></span> En Curso
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span> En Curso / Sin nota
                         </span>
                         <span class="inline-flex items-center gap-1.5 text-emja-blue">
                             <span class="w-3 h-3 rounded-full bg-emja-sky ring-2 ring-emja-sky/30"></span> Habilitada para cursar (Siguiente paso)
@@ -524,6 +571,301 @@
                     <div class="relative overflow-x-auto pb-4" id="mapa-scroll-wrapper">
                         <div id="mapa-canvas-container" class="relative min-w-[980px] grid gap-4 p-2">
                             <svg id="mapa-svg-lines" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- PANEL 3: ACCESO ADMINISTRADOR (CARGA INDIVIDUAL Y CARGA MASIVA GOOGLE SHEETS) -->
+            <div id="panel-admin" class="hidden space-y-6">
+
+                <!-- Pantalla de Inicio de Sesión Administrador -->
+                <div id="admin-login-box" class="max-w-md mx-auto bg-white text-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
+                    <div class="text-center space-y-2">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-emja-navy text-emja-amber flex items-center justify-center text-2xl shadow-lg">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <h3 class="font-display font-extrabold text-xl text-emja-navy">Acceso Administrador</h3>
+                        <p class="text-xs text-slate-500">Ingresá tus credenciales para cargar calificaciones individualmente o sincronizar la planilla de Google Sheets.</p>
+                    </div>
+
+                    <form id="admin-login-form" class="space-y-4">
+                        <div>
+                            <label for="admin-user-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Usuario</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="text" id="admin-user-input" value="admin" required autocomplete="username" class="w-full pl-10 pr-4 py-3 rounded-xl bg-emja-surface border border-slate-300 text-emja-navy font-semibold text-sm focus:outline-none focus:border-emja-blue focus:ring-2 focus:ring-emja-blue/20">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="admin-pass-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Contraseña</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="password" id="admin-pass-input" required autocomplete="current-password" placeholder="Ingresá la clave de administrador" class="w-full pl-10 pr-11 py-3 rounded-xl bg-emja-surface border border-slate-300 text-emja-navy font-semibold text-sm focus:outline-none focus:border-emja-blue focus:ring-2 focus:ring-emja-blue/20">
+                                <button type="button" id="toggle-admin-pass-btn" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emja-navy cursor-pointer p-1" aria-label="Mostrar u ocultar contraseña">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="admin-login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-emja-navy hover:bg-emja-blue text-white font-extrabold text-sm shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-right-to-bracket text-emja-amber"></i>
+                            <span>Ingresar al Panel Administrador</span>
+                        </button>
+                    </form>
+
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-start gap-2">
+                        <i class="fa-solid fa-circle-info text-emja-gold mt-0.5"></i>
+                        <span>Acceso inicial: usuario <strong class="font-mono">admin</strong> · contraseña <strong class="font-mono">emja2026</strong> (podés cambiar la contraseña una vez que ingreses).</span>
+                    </div>
+                </div>
+
+                <!-- Panel Administrador Autenticado -->
+                <div id="admin-dashboard" class="hidden bg-white text-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl border border-slate-200 space-y-6">
+
+                    <!-- Encabezado y Métricas del Panel Admin -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-emja-navy text-emja-amber flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-user-shield"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-display font-extrabold text-xl text-emja-navy">Panel de Administración de Calificaciones</h3>
+                                    <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase">Sesión Activa</span>
+                                </div>
+                                <p class="text-xs text-slate-500">Cargá notas una por una o sincronizá masivamente desde Google Sheets.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <div class="px-3.5 py-2 rounded-xl bg-emja-surface border border-slate-200 text-center">
+                                <p class="text-[10px] font-bold uppercase text-slate-400">Estudiantes</p>
+                                <p id="adm-stat-estudiantes" class="font-display font-extrabold text-base text-emja-navy">0</p>
+                            </div>
+                            <div class="px-3.5 py-2 rounded-xl bg-emja-surface border border-slate-200 text-center">
+                                <p class="text-[10px] font-bold uppercase text-slate-400">Planilla</p>
+                                <p id="adm-stat-sheet" class="font-display font-extrabold text-base text-emja-blue">0</p>
+                            </div>
+                            <div class="px-3.5 py-2 rounded-xl bg-emja-surface border border-slate-200 text-center">
+                                <p class="text-[10px] font-bold uppercase text-slate-400">Manuales</p>
+                                <p id="adm-stat-manual" class="font-display font-extrabold text-base text-emerald-700">0</p>
+                            </div>
+                            <button type="button" id="admin-change-pass-toggle" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer flex items-center gap-1.5">
+                                <i class="fa-solid fa-key"></i>
+                                <span>Clave</span>
+                            </button>
+                            <button type="button" id="admin-logout-btn" class="px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs cursor-pointer flex items-center gap-1.5">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                                <span>Salir</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Caja desplegable para cambiar contraseña -->
+                    <div id="admin-change-pass-box" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                        <form id="admin-change-pass-form" class="flex flex-col sm:flex-row items-end gap-3">
+                            <div class="flex-1 w-full">
+                                <label for="admin-new-pass" class="block text-xs font-bold uppercase text-slate-600 mb-1">Nueva contraseña de administrador</label>
+                                <input type="password" id="admin-new-pass" minlength="4" required placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:outline-none focus:border-emja-blue">
+                            </div>
+                            <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emja-navy hover:bg-emja-blue text-white font-bold text-xs cursor-pointer">
+                                Guardar nueva clave
+                            </button>
+                            <span id="admin-pass-feedback" class="text-xs font-semibold text-emerald-700 hidden"></span>
+                        </form>
+                    </div>
+
+                    <!-- Sub-pestañas del Panel Admin -->
+                    <div class="flex flex-wrap gap-2.5">
+                        <button type="button" id="admin-subtab-individual" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emja-navy text-emja-amber shadow cursor-pointer flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span>Carga Individual (Una por una)</span>
+                        </button>
+                        <button type="button" id="admin-subtab-masiva" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-emja-blue/10 hover:text-emja-blue cursor-pointer flex items-center gap-2">
+                            <i class="fa-solid fa-table"></i>
+                            <span>Carga Masiva (Google Sheets)</span>
+                        </button>
+                    </div>
+
+                    <!-- SUB-PANEL 1: CARGA INDIVIDUAL (UNA POR UNA) -->
+                    <div id="admin-panel-individual" class="space-y-6">
+                        <form id="admin-single-form" class="bg-emja-surface rounded-2xl p-5 sm:p-6 border border-slate-200 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <h4 id="adm-form-title" class="font-display font-bold text-base text-emja-navy flex items-center gap-2">
+                                    <i class="fa-solid fa-plus-circle text-emja-blue"></i>
+                                    <span>Cargar calificación de estudiante</span>
+                                </h4>
+                                <button type="button" id="adm-cancel-edit-btn" class="hidden text-xs font-bold text-slate-600 hover:text-red-600 cursor-pointer">
+                                    <i class="fa-solid fa-xmark mr-1"></i> Cancelar edición
+                                </button>
+                            </div>
+
+                            <input type="hidden" id="adm-edit-id" value="">
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+                                <!-- Campo 1: DNI -->
+                                <div class="lg:col-span-3">
+                                    <label for="adm-dni" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">DNI</label>
+                                    <input type="text" id="adm-dni" inputmode="numeric" placeholder="Ej: 45123456 (sin puntos)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-mono focus:outline-none focus:border-emja-blue focus:ring-2 focus:ring-emja-blue/20">
+                                </div>
+
+                                <!-- Campo 2: Apellido y Nombre -->
+                                <div class="lg:col-span-5">
+                                    <label for="adm-nombre" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Apellido y Nombre *</label>
+                                    <input type="text" id="adm-nombre" list="adm-estudiantes-datalist" required placeholder="Ej: FERRER CLAUDIA" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-emja-blue focus:ring-2 focus:ring-emja-blue/20">
+                                    <datalist id="adm-estudiantes-datalist"></datalist>
+                                </div>
+
+                                <!-- Campo 3: Materia -->
+                                <div class="lg:col-span-4">
+                                    <label for="adm-materia" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Materia *</label>
+                                    <input type="text" id="adm-materia" list="adm-materias-datalist" required placeholder="Ej: LENGUAJE MUSICAL I" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-emja-blue focus:ring-2 focus:ring-emja-blue/20">
+                                    <datalist id="adm-materias-datalist"></datalist>
+                                </div>
+
+                                <!-- Campo 4: Calificación -->
+                                <div class="lg:col-span-4">
+                                    <label for="adm-calificacion" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Calificación</label>
+                                    <input type="text" id="adm-calificacion" placeholder="Ej: 8, 9, 10, Aprobado o vacío" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-bold focus:outline-none focus:border-emja-blue focus:ring-2 focus:ring-emja-blue/20">
+                                </div>
+
+                                <!-- Campo 5: Año -->
+                                <div class="lg:col-span-3">
+                                    <label for="adm-anio" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Año *</label>
+                                    <input type="number" id="adm-anio" min="1990" max="2099" required value="2026" placeholder="2026" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-mono focus:outline-none focus:border-emja-blue focus:ring-2 focus:ring-emja-blue/20">
+                                </div>
+
+                                <!-- Botón Guardar -->
+                                <div class="lg:col-span-5 flex items-end">
+                                    <button type="submit" id="adm-submit-btn" class="w-full py-2.5 px-5 rounded-xl bg-gradient-to-r from-emja-gold to-emja-amber text-emja-navy font-extrabold text-sm shadow-md hover:brightness-105 transition-all cursor-pointer flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-floppy-disk"></i>
+                                        <span>Guardar Calificación</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="adm-single-feedback" class="hidden p-3 rounded-xl text-xs font-bold"></div>
+                        </form>
+
+                        <!-- Listado de Calificaciones Cargadas Manualmente -->
+                        <div class="space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <h4 class="font-display font-bold text-base text-emja-navy">Calificaciones cargadas individualmente</h4>
+                                    <p class="text-xs text-slate-500">Se combinan automáticamente con la planilla en el buscador de estudiantes. Exportalas en CSV para sumarlas a tu Google Sheet.</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <input type="text" id="adm-manual-filter" placeholder="Filtrar por DNI, nombre o materia..." class="px-3.5 py-2 rounded-xl bg-emja-surface border border-slate-300 text-xs focus:outline-none focus:border-emja-blue">
+                                    <button type="button" id="adm-export-csv-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer flex items-center gap-1.5">
+                                        <i class="fa-solid fa-file-csv"></i>
+                                        <span>Exportar CSV</span>
+                                    </button>
+                                    <button type="button" id="adm-clear-manual-btn" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs cursor-pointer">
+                                        Vaciar manuales
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                    <thead>
+                                        <tr class="bg-emja-navy text-white text-xs uppercase tracking-wider">
+                                            <th class="py-3 px-3.5">DNI</th>
+                                            <th class="py-3 px-3.5">Apellido y Nombre</th>
+                                            <th class="py-3 px-3.5">Materia</th>
+                                            <th class="py-3 px-3.5 text-center">Calificación</th>
+                                            <th class="py-3 px-3.5 text-center">Año</th>
+                                            <th class="py-3 px-3.5 text-right">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adm-manual-tbody" class="divide-y divide-slate-200 bg-white">
+                                        <!-- Filas inyectadas por JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-PANEL 2: CARGA MASIVA DESDE GOOGLE SHEETS -->
+                    <div id="admin-panel-masiva" class="hidden space-y-6">
+                        <div class="bg-emja-surface rounded-2xl p-5 sm:p-6 border border-slate-200 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <h4 class="font-display font-bold text-base text-emja-navy flex items-center gap-2">
+                                        <i class="fa-solid fa-cloud-arrow-down text-emja-blue"></i>
+                                        <span>Carga Masiva desde Hoja de Cálculo (Google Sheets)</span>
+                                    </h4>
+                                    <p class="text-xs text-slate-600 mt-0.5">Pegá el enlace compartido de Google Sheets (con acceso de lectura "Cualquier persona con el enlace"). El sistema detecta automáticamente las columnas <strong class="text-emja-navy">DNI, Apellido y Nombre, Materia, Calificación, Docente, Folio y Año</strong>.</p>
+                                </div>
+                            </div>
+
+                            <form id="admin-sheet-form" class="space-y-3">
+                                <label for="adm-sheet-url" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Link de la Hoja de Cálculo</label>
+                                <div class="flex flex-col lg:flex-row gap-2.5">
+                                    <input type="url" id="adm-sheet-url" required value="https://docs.google.com/spreadsheets/d/1ZWbRcujtI2oa7y1pdN7ZUC3kXZJzKvRctslxQqUqV58/edit?usp=sharing" placeholder="https://docs.google.com/spreadsheets/d/..." class="flex-1 px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs sm:text-sm font-mono focus:outline-none focus:border-emja-blue focus:ring-2 focus:ring-emja-blue/20">
+                                    <button type="submit" id="adm-sync-sheet-btn" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emja-gold to-emja-amber text-emja-navy font-extrabold text-sm shadow-md hover:brightness-105 transition-all cursor-pointer flex items-center justify-center gap-2 shrink-0">
+                                        <i class="fa-solid fa-rotate"></i>
+                                        <span>Importar / Sincronizar</span>
+                                    </button>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                                    <a id="adm-open-sheet-link" href="https://docs.google.com/spreadsheets/d/1ZWbRcujtI2oa7y1pdN7ZUC3kXZJzKvRctslxQqUqV58/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-emja-blue text-slate-700 hover:text-emja-blue font-semibold text-xs">
+                                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                        <span>Abrir en Google Sheets</span>
+                                    </a>
+                                    <button type="button" id="adm-reset-sheet-url-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-emja-navy text-slate-700 font-semibold text-xs cursor-pointer">
+                                        <i class="fa-solid fa-clock-rotate-left"></i>
+                                        <span>Restaurar link oficial EMJA</span>
+                                    </button>
+                                    <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emja-navy/5 hover:bg-emja-navy/10 border border-emja-navy/15 text-emja-navy font-semibold text-xs cursor-pointer">
+                                        <i class="fa-solid fa-upload"></i>
+                                        <span>O subir archivo CSV local</span>
+                                        <input type="file" id="adm-csv-file" accept=".csv,text/csv" class="hidden">
+                                    </label>
+                                </div>
+                            </form>
+
+                            <div id="adm-sheet-feedback" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
+
+                            <!-- Resumen de Columnas Detectadas -->
+                            <div id="adm-sheet-summary" class="bg-white rounded-xl p-4 border border-slate-200 space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                    <span class="font-bold text-emja-navy">Estado de la planilla sincronizada:</span>
+                                    <span id="adm-sheet-last-sync" class="text-slate-500">Sin sincronizar todavía</span>
+                                </div>
+                                <div id="adm-sheet-columns-badges" class="flex flex-wrap gap-1.5"></div>
+                            </div>
+                        </div>
+
+                        <!-- Vista Previa de los Datos Importados -->
+                        <div class="space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <h4 class="font-display font-bold text-base text-emja-navy">Vista previa de la planilla cargada</h4>
+                                <input type="text" id="adm-sheet-preview-filter" placeholder="Buscar en vista previa (DNI, nombre, materia, año)..." class="px-3.5 py-2 rounded-xl bg-emja-surface border border-slate-300 text-xs w-full sm:w-72 focus:outline-none focus:border-emja-blue">
+                            </div>
+                            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-emja-navy text-white uppercase tracking-wider">
+                                            <th class="py-3 px-3.5">DNI</th>
+                                            <th class="py-3 px-3.5">Apellido y Nombre</th>
+                                            <th class="py-3 px-3.5">Materia</th>
+                                            <th class="py-3 px-3.5 text-center">Calificación</th>
+                                            <th class="py-3 px-3.5">Docente</th>
+                                            <th class="py-3 px-3.5 text-center">Año</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adm-sheet-preview-tbody" class="divide-y divide-slate-200 bg-white">
+                                        <!-- Filas inyectadas por JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p id="adm-sheet-preview-note" class="text-xs text-slate-500"></p>
                         </div>
                     </div>
 
@@ -1019,14 +1361,17 @@
     <!-- ==================== JAVASCRIPT INTERACTIVO ==================== -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // Detección de ruta privada de administrador (/admin)
+            const isAdminRoute = /^\/admin(\/|\/index\.html|\.html)?$/i.test(window.location.pathname);
+
             // Resolución automática de rutas de imágenes locales en GitHub / Vercel con respaldo oficial
             document.querySelectorAll('img[data-asset]').forEach(img => {
                 const fileName = img.getAttribute('data-asset');
                 const fallbackUrl = img.getAttribute('data-fallback');
                 const candidates = [
+                    '/' + fileName,
                     './' + fileName,
                     fileName,
-                    '/' + fileName,
                     'img/' + fileName,
                     'images/' + fileName,
                     'assets/' + fileName,
@@ -1034,7 +1379,7 @@
                 ];
                 if (fallbackUrl) candidates.push(fallbackUrl);
 
-                let attempt = 1;
+                let attempt = 0;
                 const tryNext = () => {
                     if (attempt < candidates.length) {
                         img.src = candidates[attempt++];
@@ -1044,7 +1389,10 @@
                 };
 
                 img.addEventListener('error', tryNext);
-                if (img.complete && img.naturalWidth === 0) {
+                if (isAdminRoute && window.location.pathname.endsWith('/')) {
+                    attempt = 1;
+                    img.src = '/' + fileName;
+                } else if (img.complete && img.naturalWidth === 0) {
                     tryNext();
                 }
             });
@@ -1390,59 +1738,510 @@
             ];
 
             // =========================================================================
-            // BASE DE DATOS DE NOTAS DE ESTUDIANTES (LISTA PARA REEMPLAZAR CON TU ARCHIVO)
+            // MOTOR DE CALIFICACIONES: GOOGLE SHEETS + CARGA MANUAL ADMINISTRADOR
             // =========================================================================
-            const estudiantesDB = [
-                {
-                    dni: '45123456',
-                    nombre: 'Mateo Curruhuinca',
-                    planId: 'plan-530',
-                    especialidad: 'Guitarra Popular',
-                    registros: [
-                        { code: '530-1-INS', estado: 'Aprobada', nota: 9, ciclo: '2024' },
-                        { code: '530-1-LEN', estado: 'Aprobada', nota: 8, ciclo: '2024' },
-                        { code: '530-1-COR', estado: 'Aprobada', nota: 9, ciclo: '2024' },
-                        { code: '530-1-CRP', estado: 'Aprobada', nota: 10, ciclo: '2024' },
-                        { code: '530-2-INS', estado: 'Aprobada', nota: 8, ciclo: '2025' },
-                        { code: '530-2-LEN', estado: 'En curso', nota: '-', ciclo: '2026' },
-                        { code: '530-2-ENS', estado: 'Aprobada', nota: 9, ciclo: '2025' }
-                    ]
-                },
-                {
-                    dni: '38987654',
-                    nombre: 'Valentina Quilodrán',
-                    planId: 'plan-533',
-                    especialidad: 'Canto Popular',
-                    registros: [
-                        { code: '533-1-CAN', estado: 'Aprobada', nota: 10, ciclo: '2024' },
-                        { code: '533-1-LEN', estado: 'Aprobada', nota: 9, ciclo: '2024' },
-                        { code: '533-1-CRP', estado: 'Aprobada', nota: 9, ciclo: '2024' },
-                        { code: '533-1-EDV', estado: 'Aprobada', nota: 9, ciclo: '2024' },
-                        { code: '533-1-POR', estado: 'Aprobada', nota: 8, ciclo: '2024' },
-                        { code: '533-2-CAN', estado: 'Aprobada', nota: 9, ciclo: '2025' },
-                        { code: '533-2-LEN', estado: 'Aprobada', nota: 8, ciclo: '2025' },
-                        { code: '533-2-COR', estado: 'Aprobada', nota: 10, ciclo: '2025' },
-                        { code: '533-2-ENS', estado: 'Aprobada', nota: 9, ciclo: '2025' },
-                        { code: '533-2-POR', estado: 'En curso', nota: '-', ciclo: '2026' }
-                    ]
-                },
-                {
-                    dni: '52345678',
-                    nombre: 'Sofía Millapi',
-                    planId: 'plan-668',
-                    especialidad: 'Violín',
-                    registros: [
-                        { code: '668-1-EXP', estado: 'Aprobada', nota: 'Aprobado', ciclo: '2024' },
-                        { code: '668-2-EXP', estado: 'Aprobada', nota: 'Aprobado', ciclo: '2025' },
-                        { code: '668-2-INS', estado: 'Aprobada', nota: 'Aprobado', ciclo: '2025' },
-                        { code: '668-3-CAN', estado: 'En curso', nota: '-', ciclo: '2026' },
-                        { code: '668-3-INS', estado: 'En curso', nota: '-', ciclo: '2026' }
-                    ]
-                }
-            ];
+            const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1ZWbRcujtI2oa7y1pdN7ZUC3kXZJzKvRctslxQqUqV58/edit?usp=sharing';
+            const STORAGE_KEYS = {
+                manualRecords: 'emja_admin_manual_records_v1',
+                sheetUrl: 'emja_admin_sheet_url_v1',
+                sheetCache: 'emja_sheet_cache_v1',
+                adminPass: 'emja_admin_pass_v1',
+                adminSession: 'emja_admin_logged_in_v1'
+            };
 
+            let sheetRecords = [];
+            let manualRecords = [];
+            let sheetMeta = {
+                url: DEFAULT_SHEET_URL,
+                headers: [],
+                detectedMap: {},
+                lastSync: null,
+                status: 'loading',
+                error: null
+            };
+            let estudiantesIndex = []; // Agrupados por estudiante para el buscador
             let estudianteActivo = null;
             let planMapaActual = 'plan-530';
+
+            function escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function normalizeText(str) {
+                return String(str ?? '')
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toUpperCase()
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
+            function cleanDniStr(val) {
+                return String(val ?? '').replace(/\D/g, '');
+            }
+
+            function classifyGrade(rawCal) {
+                const text = String(rawCal ?? '').trim();
+                if (!text || text === '-' || text === '—') {
+                    return { estado: 'Sin calificar', statusKey: 'cursando', numeric: null, display: '—' };
+                }
+                const norm = normalizeText(text);
+                if (norm.startsWith('APROB') || norm.startsWith('PROM') || norm === 'EQUIV' || norm.startsWith('EQUIVAL')) {
+                    return { estado: 'Aprobada', statusKey: 'aprobada', numeric: null, display: text };
+                }
+                if (norm.startsWith('DESAP') || norm.startsWith('REPROB') || norm === 'LIBRE' || norm === 'AUSENTE') {
+                    return { estado: 'Desaprobada', statusKey: 'desaprobada', numeric: null, display: text };
+                }
+                if (norm.includes('CURSO') || norm.includes('CURSANDO')) {
+                    return { estado: 'En curso', statusKey: 'cursando', numeric: null, display: 'En curso' };
+                }
+                const num = parseFloat(text.replace(',', '.'));
+                if (!Number.isNaN(num)) {
+                    if (num >= 6 && num <= 10) {
+                        return { estado: 'Aprobada', statusKey: 'aprobada', numeric: num, display: text };
+                    }
+                    if (num >= 0 && num < 6) {
+                        return { estado: 'Desaprobada', statusKey: 'desaprobada', numeric: num, display: text };
+                    }
+                    // Valores fuera de escala estándar (p.ej. error de tipeo en planilla)
+                    return { estado: 'Registrada', statusKey: 'aprobada', numeric: null, display: text };
+                }
+                return { estado: 'Registrada', statusKey: 'cursando', numeric: null, display: text };
+            }
+
+            function extractLevelFromSubject(normName) {
+                const romanMatch = normName.match(/(?:^|\s)(V|IV|III|II|I)(?:\s|\(|$)/);
+                if (romanMatch) {
+                    const map = { I: 1, II: 2, III: 3, IV: 4, V: 5 };
+                    return map[romanMatch[1]] || null;
+                }
+                const numMatch = normName.match(/(?:^|\s)([1-5])(?:\s|\(|$)/);
+                if (numMatch) return parseInt(numMatch[1], 10);
+                return null;
+            }
+
+            const INSTRUMENT_KEYWORDS = [
+                'INSTRUMENTO FUNDAMENTAL', 'BAJO ELECTRICO', 'BAJO', 'BATERIA', 'CHARANGO',
+                'CLARINETE', 'CONTRABAJO', 'FLAUTA TRAVERSA', 'GUITARRA ACADEMICA',
+                'GUITARRA POPULAR', 'GUITARRA ELECTRICA', 'GUITARRA', 'PERCUSION',
+                'PIANO', 'QUENA', 'SAXO', 'SIKUS', 'VIOLIN', 'VIOLONCELLO'
+            ];
+
+            function mapSubjectToPlanCode(materiaRaw, planId) {
+                const norm = normalizeText(materiaRaw);
+                if (!norm) return null;
+                const lvl = extractLevelFromSubject(norm);
+                const isComplementario = norm.includes('COMPLEMENTARI') || norm.includes('OPTATIVA');
+
+                if (planId === 'plan-530') {
+                    if (norm.includes('LENGUAJE MUSICAL') && lvl >= 1 && lvl <= 4) return `530-${lvl}-LEN`;
+                    if ((norm.includes('CORO INICIAL') || norm.match(/^CORO\s*I(\s|\(|$)/)) && !norm.includes('CORO II')) return '530-1-COR';
+                    if (norm.includes('CORO II') || norm.includes('CORO CON ACOMPANAMIENTO')) return '530-2-COR';
+                    if (norm.includes('EXPRESION CORPORAL') || norm.includes('CORPORALIDAD')) return '530-1-CRP';
+                    if (norm.includes('APRECIACION MUSICAL')) return lvl === 2 ? '530-4-APR' : '530-3-APR';
+                    if (norm.includes('SEMINARIO DE RITMO')) return '530-5-RIT';
+                    if (norm.includes('ANALISIS ARMONICO')) return '530-5-ARM';
+                    if (norm.includes('ENSAMBLE')) {
+                        if (norm.includes('TANGO') || norm.includes('ENSAMBLE III')) return '530-4-ENS';
+                        if (norm.includes('ACADEMICO') || norm.includes('ENSAMBLE II')) return '530-3-ENS';
+                        if (norm.includes('MUSICA POPULAR') || norm.includes('ENSAMBLE IV')) return '530-5-ENS';
+                        return '530-2-ENS';
+                    }
+                    if (!isComplementario && lvl >= 1 && lvl <= 5 && INSTRUMENT_KEYWORDS.some(k => norm.includes(k))) {
+                        return `530-${lvl}-INS`;
+                    }
+                } else if (planId === 'plan-532') {
+                    if (norm.includes('CANTO') && !norm.includes('POPULAR') && !norm.includes('COLECTIVO') && lvl >= 1 && lvl <= 5) return `532-${lvl}-CAN`;
+                    if (norm.includes('LENGUAJE MUSICAL') && lvl >= 1 && lvl <= 4) return `532-${lvl}-LEN`;
+                    if (norm.includes('ENTRENAMIENTO ESCENICO')) return '532-3-ESC';
+                    if (norm.includes('EXPRESION CORPORAL') || norm.includes('CORPORALIDAD')) return '532-1-CRP';
+                    if (norm.includes('EDUCACION VOCAL')) return '532-1-EDV';
+                    if (norm.includes('DICCION ITALIANA')) return lvl === 2 ? '532-2-ITA' : '532-1-ITA';
+                    if (norm.includes('CORO II') || norm.includes('CORO CON ACOMPANAMIENTO')) return '532-2-COR';
+                    if (norm.includes('CORO INSTITUCIONAL')) return '532-3-COR';
+                    if (norm.includes('APRECIACION MUSICAL')) return lvl === 2 ? '532-4-APR' : '532-3-APR';
+                    if (norm.includes('PIANO COMPLEMENTARIO') && lvl >= 1 && lvl <= 3) return `532-${lvl + 2}-PIA`;
+                    if (norm.includes('SEMINARIO DE RITMO')) return '532-5-RIT';
+                    if (norm.includes('ANALISIS ARMONICO')) return '532-5-ARM';
+                    if (norm.includes('ENSAMBLE')) {
+                        if (norm.includes('ACADEMICO') || norm.includes('ENSAMBLE II')) return '532-4-ENS';
+                        if (norm.includes('REPERTORIO')) return '532-5-ENS';
+                        return '532-2-ENS';
+                    }
+                } else if (planId === 'plan-533') {
+                    if (norm.includes('CANTO POPULAR') && lvl >= 1 && lvl <= 5) return `533-${lvl}-CAN`;
+                    if (norm.includes('LENGUAJE MUSICAL') && lvl >= 1 && lvl <= 4) return `533-${lvl}-LEN`;
+                    if (norm.includes('EXPRESION CORPORAL') || norm.includes('CORPORALIDAD')) return '533-1-CRP';
+                    if (norm.includes('EDUCACION VOCAL')) return '533-1-EDV';
+                    if (norm.includes('DICCION PORTUGUESA') || norm.includes('DICCION PROTUGUESA')) return lvl === 2 ? '533-2-POR' : '533-1-POR';
+                    if (norm.includes('DICCION INGLESA')) return lvl === 2 ? '533-4-ING' : '533-3-ING';
+                    if (norm.includes('DANZA FOLKLORICA')) return '533-3-DAN';
+                    if (norm.includes('CORO II') || norm.includes('CORO CON ACOMPANAMIENTO')) return '533-2-COR';
+                    if (norm.includes('CORO INSTITUCIONAL')) return '533-3-COR';
+                    if (norm.includes('APRECIACION MUSICAL')) return lvl === 2 ? '533-4-APR' : '533-3-APR';
+                    if (isComplementario && (norm.includes('GUITARRA') || norm.includes('PIANO') || norm.includes('INSTRUMENTO'))) {
+                        return lvl === 2 ? '533-4-INS' : '533-3-INS';
+                    }
+                    if (norm.includes('SEMINARIO DE RITMO')) return '533-5-RIT';
+                    if (norm.includes('ANALISIS ARMONICO')) return '533-5-ARM';
+                    if (norm.includes('ENSAMBLE')) {
+                        if (norm.includes('TANGO') || norm.includes('ENSAMBLE III')) return '533-4-ENS';
+                        if (norm.includes('RAIZ') || norm.includes('REPERTORIO')) return '533-5-ENS';
+                        return '533-2-ENS';
+                    }
+                } else if (planId === 'plan-668') {
+                    if (norm.includes('EXPERIMENTACION MUSICAL')) return lvl === 2 ? '668-2-EXP' : '668-1-EXP';
+                    if (norm.includes('CANTO COLECTIVO') && lvl >= 1 && lvl <= 3) return `668-${lvl + 2}-CAN`;
+                    if (norm.includes('ENSAMBLE VOCAL') && lvl >= 1 && lvl <= 3) return `668-${lvl + 2}-EVI`;
+                    if (norm.includes('ENSAMBLE MONOINSTRUMENTAL') && lvl >= 1 && lvl <= 4) return `668-${lvl + 2}-EMI`;
+                    if (norm.includes('PRODUCCION MUSICAL')) return '668-6-EPM';
+                    if (norm.match(/^INSTRUMENTO\s+[1-5]/)) return `668-${lvl + 1}-INS`;
+                }
+                return null;
+            }
+
+            function inferStudentPlanAndSpecialty(records) {
+                let score530 = 0, score532 = 0, score533 = 0, score668 = 0;
+                const detectedInstruments = new Set();
+
+                records.forEach(r => {
+                    const norm = normalizeText(r.materia);
+                    if (norm.includes('CANTO POPULAR')) score533 += 4;
+                    else if (norm.includes('DICCION PORTUGUESA') || norm.includes('DICCION PROTUGUESA') || norm.includes('DANZA FOLKLORICA')) score533 += 2;
+                    if (norm.includes('CANTO') && !norm.includes('POPULAR') && !norm.includes('COLECTIVO')) score532 += 4;
+                    if (norm.includes('DICCION ITALIANA') || norm.includes('ENTRENAMIENTO ESCENICO')) score532 += 2;
+                    if (norm.includes('EXPERIMENTACION MUSICAL') || norm.includes('CANTO COLECTIVO')) score668 += 4;
+
+                    const instMatch = INSTRUMENT_KEYWORDS.find(k => norm.includes(k) && !norm.includes('COMPLEMENTARI') && !norm.includes('OPTATIVA'));
+                    if (instMatch) {
+                        score530 += 3;
+                        detectedInstruments.add(instMatch.charAt(0) + instMatch.slice(1).toLowerCase());
+                    }
+                });
+
+                const maxScore = Math.max(score530, score532, score533, score668);
+                let planId = 'plan-530';
+                if (maxScore === score533 && score533 > 0) planId = 'plan-533';
+                else if (maxScore === score532 && score532 > 0) planId = 'plan-532';
+                else if (maxScore === score668 && score668 > 0) planId = 'plan-668';
+
+                let especialidad = 'Formación Musical EMJA';
+                if (planId === 'plan-533') especialidad = 'Canto Popular';
+                else if (planId === 'plan-532') especialidad = 'Canto Académico';
+                else if (detectedInstruments.size > 0) especialidad = Array.from(detectedInstruments).slice(0, 3).join(' · ');
+
+                return { planId, especialidad };
+            }
+
+            // Parser CSV compatible con comillas, saltos de línea y comas internas
+            function parseCSV(text) {
+                const rows = [];
+                let row = [];
+                let cell = '';
+                let inQuotes = false;
+
+                for (let i = 0; i < text.length; i++) {
+                    const ch = text[i];
+                    const next = text[i + 1];
+                    if (inQuotes) {
+                        if (ch === '"' && next === '"') {
+                            cell += '"';
+                            i++;
+                        } else if (ch === '"') {
+                            inQuotes = false;
+                        } else {
+                            cell += ch;
+                        }
+                    } else {
+                        if (ch === '"') {
+                            inQuotes = true;
+                        } else if (ch === ',') {
+                            row.push(cell);
+                            cell = '';
+                        } else if (ch === '\r' && next === '\n') {
+                            row.push(cell);
+                            rows.push(row);
+                            row = [];
+                            cell = '';
+                            i++;
+                        } else if (ch === '\n' || ch === '\r') {
+                            row.push(cell);
+                            rows.push(row);
+                            row = [];
+                            cell = '';
+                        } else {
+                            cell += ch;
+                        }
+                    }
+                }
+                if (cell.length > 0 || row.length > 0) {
+                    row.push(cell);
+                    rows.push(row);
+                }
+                return rows;
+            }
+
+            function detectColumnsMap(headers) {
+                const map = { dni: -1, nombre: -1, materia: -1, calificacion: -1, docente: -1, folio: -1, anio: -1 };
+                headers.forEach((rawH, idx) => {
+                    const h = normalizeText(rawH);
+                    if (!h) return;
+                    if (map.dni === -1 && (h === 'DNI' || h.includes('DNI') || h.includes('DOCUMENTO'))) map.dni = idx;
+                    else if (map.nombre === -1 && (h.includes('APELLIDO') || h.includes('ESTUDIANTE') || h.includes('ALUMNO') || h === 'NOMBRE')) map.nombre = idx;
+                    else if (map.materia === -1 && (h.includes('MATERIA') || h.includes('ESPACIO') || h.includes('ASIGNATURA'))) map.materia = idx;
+                    else if (map.calificacion === -1 && (h.includes('CALIFICACION') || h.includes('NOTA'))) map.calificacion = idx;
+                    else if (map.docente === -1 && (h.includes('DOCENTE') || h.includes('PROFESOR'))) map.docente = idx;
+                    else if (map.folio === -1 && h.includes('FOLIO')) map.folio = idx;
+                    else if (map.anio === -1 && (h === 'ANO' || h === 'ANIO' || h.includes('CICLO') || h.includes('ANO LECTIVO'))) map.anio = idx;
+                });
+                // Fallback posicional si una planilla no trae encabezados claros
+                if (map.nombre === -1 && headers.length >= 2) map.nombre = 0;
+                if (map.materia === -1 && headers.length >= 2) map.materia = 1;
+                if (map.calificacion === -1 && headers.length >= 3) map.calificacion = 2;
+                return map;
+            }
+
+            function buildRecordsFromMatrix(rows, fuente = 'sheet') {
+                if (!rows || rows.length < 2) {
+                    return { records: [], headers: rows?.[0] || [], detectedMap: {} };
+                }
+                const headers = rows[0].map(h => String(h ?? '').trim());
+                const detectedMap = detectColumnsMap(headers);
+                const records = [];
+
+                for (let i = 1; i < rows.length; i++) {
+                    const r = rows[i];
+                    if (!r || r.length === 0) continue;
+                    const nombre = (detectedMap.nombre >= 0 ? String(r[detectedMap.nombre] ?? '') : '').trim();
+                    const materia = (detectedMap.materia >= 0 ? String(r[detectedMap.materia] ?? '') : '').trim();
+                    const normNombre = normalizeText(nombre);
+
+                    // Omitir filas vacías o de relleno como "SIN ALUMNOS"
+                    if (!nombre || !materia || normNombre === 'SIN ALUMNOS' || normNombre === 'SIN ALUMNO') continue;
+
+                    const dni = detectedMap.dni >= 0 ? cleanDniStr(r[detectedMap.dni]) : '';
+                    const calificacion = detectedMap.calificacion >= 0 ? String(r[detectedMap.calificacion] ?? '').trim() : '';
+                    const docente = detectedMap.docente >= 0 ? String(r[detectedMap.docente] ?? '').trim() : '';
+                    const folio = detectedMap.folio >= 0 ? String(r[detectedMap.folio] ?? '').trim() : '';
+                    const anio = detectedMap.anio >= 0 ? String(r[detectedMap.anio] ?? '').trim() : '';
+
+                    records.push({
+                        id: `${fuente}-${i}`,
+                        dni,
+                        nombre,
+                        materia,
+                        calificacion,
+                        anio,
+                        docente,
+                        folio,
+                        fuente
+                    });
+                }
+                return { records, headers, detectedMap };
+            }
+
+            function parseGoogleSheetUrl(url) {
+                const cleanUrl = String(url ?? '').trim();
+                const idMatch = cleanUrl.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+                if (!idMatch) return null;
+                const sheetId = idMatch[1];
+                const gidMatch = cleanUrl.match(/[?#&]gid=(\d+)/);
+                const gid = gidMatch ? gidMatch[1] : null;
+                return { sheetId, gid };
+            }
+
+            // Descarga Google Sheet vía GViz CSV (CORS) con respaldo automático JSONP
+            async function fetchGoogleSheetData(sheetUrl) {
+                const parsed = parseGoogleSheetUrl(sheetUrl);
+                if (!parsed) {
+                    throw new Error('El enlace no parece ser una hoja de cálculo válida de Google Sheets (debe contener /spreadsheets/d/ID).');
+                }
+                const gidParam = parsed.gid ? `&gid=${parsed.gid}` : '';
+                const csvUrl = `https://docs.google.com/spreadsheets/d/${parsed.sheetId}/gviz/tq?tqx=out:csv${gidParam}`;
+
+                try {
+                    const resp = await fetch(csvUrl, { mode: 'cors', cache: 'no-store' });
+                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                    const csvText = await resp.text();
+                    if (csvText.trim().startsWith('<!DOCTYPE html') || csvText.trim().startsWith('<html')) {
+                        throw new Error('La hoja requiere permisos de lectura pública ("Cualquier persona con el enlace").');
+                    }
+                    const matrix = parseCSV(csvText);
+                    return buildRecordsFromMatrix(matrix, 'sheet');
+                } catch (fetchErr) {
+                    // Respaldo JSONP (útil si el navegador restringe CORS o se abre por file://)
+                    return await new Promise((resolve, reject) => {
+                        const cbName = 'emjaGvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                        const script = document.createElement('script');
+                        const timeoutId = setTimeout(() => {
+                            cleanup();
+                            reject(new Error('No se pudo conectar con Google Sheets. Verificá que el enlace esté compartido como público de lectura.'));
+                        }, 15000);
+
+                        function cleanup() {
+                            clearTimeout(timeoutId);
+                            delete window[cbName];
+                            if (script.parentNode) script.parentNode.removeChild(script);
+                        }
+
+                        window[cbName] = (json) => {
+                            cleanup();
+                            try {
+                                if (!json || !json.table) throw new Error('Respuesta inesperada de Google Sheets.');
+                                const headers = (json.table.cols || []).map(c => c.label || '');
+                                const rows = [headers];
+                                (json.table.rows || []).forEach(r => {
+                                    rows.push((r.c || []).map(cell => {
+                                        if (!cell || cell.v === null || cell.v === undefined) return '';
+                                        return cell.f !== undefined && cell.f !== null ? String(cell.f) : String(cell.v);
+                                    }));
+                                });
+                                resolve(buildRecordsFromMatrix(rows, 'sheet'));
+                            } catch (e) {
+                                reject(e);
+                            }
+                        };
+
+                        script.onerror = () => {
+                            cleanup();
+                            reject(new Error('Error de red al consultar Google Sheets. Verificá tu conexión y los permisos del enlace.'));
+                        };
+                        script.src = `https://docs.google.com/spreadsheets/d/${parsed.sheetId}/gviz/tq?tqx=responseHandler:${cbName}${gidParam}`;
+                        document.head.appendChild(script);
+                    });
+                }
+            }
+
+            // Reconstruye el índice unificado de estudiantes (Planilla + Carga Manual)
+            function rebuildStudentsIndex() {
+                const allRecords = [...sheetRecords, ...manualRecords];
+                const byKey = new Map();
+                const dniToKey = new Map();
+                const nameToKey = new Map();
+
+                allRecords.forEach(rec => {
+                    const dni = cleanDniStr(rec.dni);
+                    const normName = normalizeText(rec.nombre);
+                    if (!normName && !dni) return;
+
+                    let key = null;
+                    if (dni && dniToKey.has(dni)) {
+                        key = dniToKey.get(dni);
+                    } else if (normName && nameToKey.has(normName)) {
+                        key = nameToKey.get(normName);
+                    } else {
+                        key = normName || `DNI:${dni}`;
+                    }
+
+                    if (!byKey.has(key)) {
+                        byKey.set(key, {
+                            key,
+                            dni: dni || '',
+                            nombre: rec.nombre.trim() || `Estudiante DNI ${dni}`,
+                            normNombre: normName,
+                            registros: []
+                        });
+                    }
+
+                    const st = byKey.get(key);
+                    if (dni && !st.dni) st.dni = dni;
+                    if (rec.nombre && rec.nombre.trim().length > st.nombre.length) {
+                        st.nombre = rec.nombre.trim();
+                    }
+                    if (dni) dniToKey.set(dni, key);
+                    if (normName) nameToKey.set(normName, key);
+
+                    st.registros.push(rec);
+                });
+
+                estudiantesIndex = Array.from(byKey.values()).map(st => {
+                    // Ordenar registros por Año descendente, luego Materia ascendente
+                    st.registros.sort((a, b) => {
+                        const yA = parseInt(a.anio, 10) || 0;
+                        const yB = parseInt(b.anio, 10) || 0;
+                        if (yB !== yA) return yB - yA;
+                        return a.materia.localeCompare(b.materia, 'es');
+                    });
+                    const inferred = inferStudentPlanAndSpecialty(st.registros);
+                    st.planId = inferred.planId;
+                    st.especialidad = inferred.especialidad;
+                    return st;
+                }).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+                updateDbStatusUI();
+                updateAdminDatalists();
+                updateAdminStatsUI();
+
+                // Si había un estudiante activo en pantalla, refrescar sus datos
+                if (estudianteActivo) {
+                    const refreshed = estudiantesIndex.find(s =>
+                        (estudianteActivo.dni && s.dni === estudianteActivo.dni) ||
+                        (estudianteActivo.normNombre && s.normNombre === estudianteActivo.normNombre)
+                    );
+                    if (refreshed) {
+                        estudianteActivo = refreshed;
+                        if (!document.getElementById('student-result-card').classList.contains('hidden')) {
+                            renderStudentResult(refreshed);
+                        }
+                    }
+                }
+            }
+
+            function updateDbStatusUI() {
+                const dot = document.getElementById('db-status-dot');
+                const text = document.getElementById('db-status-text');
+                if (!dot || !text) return;
+                const totalRegs = sheetRecords.length + manualRecords.length;
+                if (sheetMeta.status === 'loading') {
+                    dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                    text.textContent = 'Sincronizando planilla oficial...';
+                } else if (sheetMeta.status === 'ok') {
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                    text.textContent = `Base activa · ${estudiantesIndex.length.toLocaleString('es-AR')} estudiantes · ${totalRegs.toLocaleString('es-AR')} registros`;
+                } else {
+                    dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                    text.textContent = totalRegs > 0
+                        ? `Modo local · ${estudiantesIndex.length} estudiantes · ${totalRegs} registros`
+                        : 'Sin planilla cargada (ingresá como Admin para sincronizar)';
+                }
+            }
+
+            function loadManualRecordsFromStorage() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEYS.manualRecords);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) manualRecords = parsed;
+                    }
+                } catch (_) {
+                    manualRecords = [];
+                }
+            }
+
+            function saveManualRecordsToStorage() {
+                try {
+                    localStorage.setItem(STORAGE_KEYS.manualRecords, JSON.stringify(manualRecords));
+                } catch (_) {}
+            }
+
+            function getSavedSheetUrl() {
+                try {
+                    return localStorage.getItem(STORAGE_KEYS.sheetUrl) || DEFAULT_SHEET_URL;
+                } catch (_) {
+                    return DEFAULT_SHEET_URL;
+                }
+            }
+
+            function saveSheetUrl(url) {
+                try {
+                    localStorage.setItem(STORAGE_KEYS.sheetUrl, url);
+                } catch (_) {}
+            }
 
             function getMateriasMapByPlan(planId) {
                 const plan = ofertaAcademica.find(p => p.id === planId);
@@ -1462,9 +2261,20 @@
                 if (!plan || !plan.anios) return estados;
 
                 const registrosMap = {};
-                if (estudiante && estudiante.planId === planId) {
+                if (estudiante && Array.isArray(estudiante.registros)) {
                     estudiante.registros.forEach(r => {
-                        registrosMap[r.code] = r;
+                        const code = r.code || mapSubjectToPlanCode(r.materia, planId);
+                        if (!code) return;
+                        const gradeInfo = classifyGrade(r.calificacion ?? r.nota);
+                        const prev = registrosMap[code];
+                        // Priorizar Aprobada por sobre cursando/desaprobada si el estudiante cursó la materia más de una vez
+                        if (!prev || gradeInfo.statusKey === 'aprobada') {
+                            registrosMap[code] = {
+                                estado: gradeInfo.statusKey === 'aprobada' ? 'Aprobada' : 'En curso',
+                                nota: gradeInfo.display,
+                                ciclo: r.anio || r.ciclo || ''
+                            };
+                        }
                     });
                 }
 
@@ -1480,7 +2290,7 @@
                                 const reqReg = registrosMap[reqCode];
                                 return !reqReg || reqReg.estado !== 'Aprobada';
                             });
-                            if (!estudiante || estudiante.planId !== planId) {
+                            if (!estudiante) {
                                 estados[m.code] = { status: 'neutral', registro: null, faltantes: m.prereq || [] };
                             } else if (faltantes.length === 0) {
                                 estados[m.code] = { status: 'habilitada', registro: null, faltantes: [] };
@@ -1494,147 +2304,253 @@
                 return estados;
             }
 
-            // Pestañas internas de la sección Estudiantes
+            // Pestañas internas de la sección Estudiantes (Notas | Mapa | Admin)
             const tabBtnNotas = document.getElementById('tab-btn-notas');
             const tabBtnMapa = document.getElementById('tab-btn-mapa');
+            const tabBtnAdmin = document.getElementById('tab-btn-admin');
             const panelNotas = document.getElementById('panel-notas');
             const panelMapa = document.getElementById('panel-mapa');
+            const panelAdmin = document.getElementById('panel-admin');
+
+            function setTabVisual(btn, isActive) {
+                if (!btn) return;
+                if (isActive) {
+                    btn.classList.add('bg-emja-amber', 'text-emja-navy', 'font-bold', 'shadow-lg');
+                    btn.classList.remove('bg-white/10', 'text-white', 'font-semibold', 'border', 'border-white/15');
+                } else {
+                    btn.classList.remove('bg-emja-amber', 'text-emja-navy', 'font-bold', 'shadow-lg');
+                    btn.classList.add('bg-white/10', 'text-white', 'font-semibold', 'border', 'border-white/15');
+                }
+            }
 
             function switchEstudiantesTab(target) {
-                if (target === 'notas') {
-                    panelNotas.classList.remove('hidden');
-                    panelMapa.classList.add('hidden');
-                    tabBtnNotas.classList.add('bg-emja-amber', 'text-emja-navy', 'font-bold', 'shadow-lg');
-                    tabBtnNotas.classList.remove('bg-white/10', 'text-white', 'font-semibold', 'border', 'border-white/15');
-                    tabBtnMapa.classList.remove('bg-emja-amber', 'text-emja-navy', 'font-bold', 'shadow-lg');
-                    tabBtnMapa.classList.add('bg-white/10', 'text-white', 'font-semibold', 'border', 'border-white/15');
-                } else {
-                    panelMapa.classList.remove('hidden');
-                    panelNotas.classList.add('hidden');
-                    tabBtnMapa.classList.add('bg-emja-amber', 'text-emja-navy', 'font-bold', 'shadow-lg');
-                    tabBtnMapa.classList.remove('bg-white/10', 'text-white', 'font-semibold', 'border', 'border-white/15');
-                    tabBtnNotas.classList.remove('bg-emja-amber', 'text-emja-navy', 'font-bold', 'shadow-lg');
-                    tabBtnNotas.classList.add('bg-white/10', 'text-white', 'font-semibold', 'border', 'border-white/15');
+                const safeTarget = (target === 'admin' && !isAdminRoute) ? 'notas' : target;
+                panelNotas.classList.toggle('hidden', safeTarget !== 'notas');
+                panelMapa.classList.toggle('hidden', safeTarget !== 'mapa');
+                panelAdmin.classList.toggle('hidden', safeTarget !== 'admin');
+
+                setTabVisual(tabBtnNotas, safeTarget === 'notas');
+                setTabVisual(tabBtnMapa, safeTarget === 'mapa');
+                setTabVisual(tabBtnAdmin, safeTarget === 'admin');
+
+                if (safeTarget === 'mapa') {
                     renderCorrelatividadesMap(planMapaActual);
+                } else if (safeTarget === 'admin') {
+                    refreshAdminView();
                 }
             }
 
             tabBtnNotas.addEventListener('click', () => switchEstudiantesTab('notas'));
             tabBtnMapa.addEventListener('click', () => switchEstudiantesTab('mapa'));
+            if (isAdminRoute && tabBtnAdmin) {
+                tabBtnAdmin.addEventListener('click', () => switchEstudiantesTab('admin'));
+            }
 
-            // Renderiza la ficha de notas del estudiante encontrado por DNI
+            // Renderiza la ficha completa de calificaciones del estudiante
             function renderStudentResult(st) {
                 const plan = ofertaAcademica.find(p => p.id === st.planId);
                 const materiasMap = getMateriasMapByPlan(st.planId);
                 const estados = evaluarEstadoMaterias(st.planId, st);
 
-                const totalMaterias = Object.keys(materiasMap).length;
-                const aprobadasCount = Object.values(estados).filter(e => e.status === 'aprobada').length;
-                const porcentaje = totalMaterias > 0 ? Math.round((aprobadasCount / totalMaterias) * 100) : 0;
+                const gradedNumeric = [];
+                let aprobadasRealCount = 0;
+
+                st.registros.forEach(r => {
+                    const g = classifyGrade(r.calificacion);
+                    if (g.statusKey === 'aprobada') aprobadasRealCount++;
+                    if (g.numeric !== null) gradedNumeric.push(g.numeric);
+                });
+
+                const promedio = gradedNumeric.length > 0
+                    ? (gradedNumeric.reduce((acc, n) => acc + n, 0) / gradedNumeric.length).toFixed(2).replace('.', ',')
+                    : '—';
 
                 document.getElementById('st-nombre').textContent = st.nombre;
-                document.getElementById('st-dni-badge').textContent = `DNI ${st.dni}`;
-                document.getElementById('st-plan-info').textContent = plan ? plan.titulo : st.planId;
-                document.getElementById('st-especialidad').textContent = `Especialidad / Instrumento: ${st.especialidad} · ${aprobadasCount} de ${totalMaterias} materias aprobadas`;
-                document.getElementById('st-progreso-texto').textContent = `${porcentaje}%`;
+                const dniBadge = document.getElementById('st-dni-badge');
+                if (st.dni) {
+                    dniBadge.textContent = `DNI ${st.dni}`;
+                    dniBadge.className = 'px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-mono text-xs font-bold';
+                } else {
+                    dniBadge.textContent = 'DNI sin asignar';
+                    dniBadge.className = 'px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-semibold';
+                }
+
+                document.getElementById('st-plan-info').textContent = plan ? `Orientación estimada: ${plan.titulo}` : 'Historial Académico EMJA';
+                document.getElementById('st-especialidad').textContent = `${st.especialidad} · ${st.registros.length} ${st.registros.length === 1 ? 'registro académico' : 'registros académicos'}`;
+                document.getElementById('st-aprobadas-texto').textContent = String(aprobadasRealCount);
+                document.getElementById('st-progreso-texto').textContent = promedio;
+                document.getElementById('st-total-registros-badge').textContent = `${st.registros.length} ${st.registros.length === 1 ? 'materia registrada' : 'materias registradas'}`;
 
                 const habilitadas = Object.entries(estados)
                     .filter(([, info]) => info.status === 'habilitada')
-                    .map(([code]) => materiasMap[code]);
+                    .map(([code]) => materiasMap[code])
+                    .filter(Boolean);
+
+                const proximasTitleEl = document.getElementById('st-proximas-title');
+                if (proximasTitleEl && plan) {
+                    proximasTitleEl.textContent = `Materias habilitadas para cursar según correlatividades (${plan.titulo}):`;
+                }
 
                 const proximasListEl = document.getElementById('st-proximas-list');
                 if (habilitadas.length > 0) {
                     proximasListEl.innerHTML = habilitadas.map(m => `
                         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-sky-300 text-emja-navy text-xs font-bold shadow-xs">
-                            <span class="px-1.5 py-0.5 rounded bg-emja-blue text-white text-[10px]">${m.anio}</span>
-                            <span>${m.nombre}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-emja-blue text-white text-[10px]">${escapeHtml(m.anio)}</span>
+                            <span>${escapeHtml(m.nombre)}</span>
                         </span>
                     `).join('');
                 } else {
-                    proximasListEl.innerHTML = `<span class="text-xs text-slate-600">No hay nuevas materias pendientes desbloqueadas en este momento o ya completaste el plan.</span>`;
+                    proximasListEl.innerHTML = `<span class="text-xs text-slate-600">Explorá el Mapa Interactivo de Correlatividades para ver el detalle completo por plan.</span>`;
                 }
 
                 const tbody = document.getElementById('st-notas-tbody');
-                const rowsHtml = [];
-                plan.anios.forEach(anioObj => {
-                    anioObj.materias.forEach(m => {
-                        const info = estados[m.code];
-                        let badgeHtml = '';
-                        let notaTexto = '—';
-                        let cicloTexto = '—';
+                const rowsHtml = st.registros.map(r => {
+                    const g = classifyGrade(r.calificacion);
+                    let badgeHtml = '';
+                    let notaHtml = `<span class="text-slate-400 font-semibold">—</span>`;
 
-                        if (info.status === 'aprobada') {
-                            badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold"><i class="fa-solid fa-circle-check"></i> Aprobada</span>`;
-                            notaTexto = `<span class="font-display font-extrabold text-emerald-700">${info.registro.nota}</span>`;
-                            cicloTexto = info.registro.ciclo || '—';
-                        } else if (info.status === 'cursando') {
-                            badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold"><i class="fa-solid fa-clock"></i> En curso</span>`;
-                            notaTexto = `<span class="text-xs font-semibold text-amber-700">Cursando</span>`;
-                            cicloTexto = info.registro.ciclo || 'Actual';
-                        } else if (info.status === 'habilitada') {
-                            badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-100 text-emja-blue text-xs font-bold"><i class="fa-solid fa-unlock"></i> Habilitada para cursar</span>`;
-                            cicloTexto = 'Correlativas cumplidas';
-                        } else {
-                            const reqNames = info.faltantes.map(c => materiasMap[c]?.nombre || c).join(', ');
-                            badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold"><i class="fa-solid fa-lock"></i> Requiere correlativa</span>`;
-                            cicloTexto = `<span class="text-xs text-slate-500">Requiere: ${reqNames}</span>`;
-                        }
+                    if (g.statusKey === 'aprobada') {
+                        badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold"><i class="fa-solid fa-circle-check"></i> ${escapeHtml(g.estado)}</span>`;
+                        notaHtml = `<span class="font-display font-extrabold text-emerald-700 text-base">${escapeHtml(g.display)}</span>`;
+                    } else if (g.statusKey === 'desaprobada') {
+                        badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 text-red-700 text-xs font-bold"><i class="fa-solid fa-circle-xmark"></i> ${escapeHtml(g.estado)}</span>`;
+                        notaHtml = `<span class="font-display font-extrabold text-red-700 text-base">${escapeHtml(g.display)}</span>`;
+                    } else {
+                        badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold"><i class="fa-solid fa-clock"></i> ${escapeHtml(g.estado)}</span>`;
+                        notaHtml = `<span class="text-xs font-semibold text-amber-700">${escapeHtml(g.display)}</span>`;
+                    }
 
-                        rowsHtml.push(`
-                            <tr class="hover:bg-slate-50/80 transition-colors">
-                                <td class="py-3 px-4 font-bold text-xs text-emja-navy whitespace-nowrap">${anioObj.anio}</td>
-                                <td class="py-3 px-4 font-semibold text-slate-800">${m.nombre}</td>
-                                <td class="py-3 px-4 whitespace-nowrap">${badgeHtml}</td>
-                                <td class="py-3 px-4 text-center">${notaTexto}</td>
-                                <td class="py-3 px-4 text-xs text-slate-600">${cicloTexto}</td>
-                            </tr>
-                        `);
-                    });
+                    const detalleParts = [];
+                    if (r.docente) detalleParts.push(`Docente: ${r.docente}`);
+                    if (r.folio) detalleParts.push(`Folio ${r.folio}`);
+                    if (r.fuente === 'manual') detalleParts.push('Carga administrativa');
+                    const detalleTexto = detalleParts.length > 0 ? detalleParts.join(' · ') : '—';
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-3 px-4 font-bold text-xs text-emja-navy font-mono whitespace-nowrap">${escapeHtml(r.anio || '—')}</td>
+                            <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(r.materia)}</td>
+                            <td class="py-3 px-4 whitespace-nowrap">${badgeHtml}</td>
+                            <td class="py-3 px-4 text-center">${notaHtml}</td>
+                            <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(detalleTexto)}</td>
+                        </tr>
+                    `;
                 });
 
                 tbody.innerHTML = rowsHtml.join('');
+                document.getElementById('student-matches-box').classList.add('hidden');
                 document.getElementById('student-result-card').classList.remove('hidden');
             }
 
-            // Evento búsqueda DNI
+            // Buscador unificado por DNI o Apellido y Nombre
             const dniForm = document.getElementById('dni-search-form');
             const dniInput = document.getElementById('dni-input');
             const dniFeedback = document.getElementById('dni-search-feedback');
+            const matchesBox = document.getElementById('student-matches-box');
+            const matchesList = document.getElementById('student-matches-list');
+            const matchesTitle = document.getElementById('student-matches-title');
 
-            function buscarPorDni(rawDni) {
-                const cleanDni = String(rawDni).replace(/\D/g, '');
-                dniInput.value = cleanDni;
+            function selectStudent(st) {
+                estudianteActivo = st;
+                planMapaActual = st.planId;
                 dniFeedback.classList.add('hidden');
+                renderStudentResult(st);
+            }
 
-                if (!cleanDni || cleanDni.length < 7) {
-                    dniFeedback.textContent = 'Por favor, ingresá un número de DNI válido (7 u 8 dígitos sin puntos).';
+            function buscarEstudiante(rawQuery) {
+                const query = String(rawQuery ?? '').trim();
+                dniInput.value = query;
+                dniFeedback.classList.add('hidden');
+                matchesBox.classList.add('hidden');
+
+                if (!query || query.length < 2) {
+                    dniFeedback.textContent = 'Por favor, ingresá un DNI o al menos 2 letras de tu Apellido o Nombre.';
                     dniFeedback.classList.remove('hidden');
                     return;
                 }
 
-                const encontrado = estudiantesDB.find(e => e.dni === cleanDni);
-                if (!encontrado) {
+                if (estudiantesIndex.length === 0) {
+                    dniFeedback.textContent = 'Aún se están cargando las calificaciones. Esperá un instante y volvé a intentar.';
+                    dniFeedback.classList.remove('hidden');
+                    return;
+                }
+
+                const onlyDigits = query.replace(/[\s.-]/g, '');
+                const isNumericSearch = /^\d+$/.test(onlyDigits);
+
+                let matches = [];
+                if (isNumericSearch) {
+                    const exact = estudiantesIndex.filter(st => st.dni && st.dni === onlyDigits);
+                    matches = exact.length > 0
+                        ? exact
+                        : estudiantesIndex.filter(st => st.dni && st.dni.includes(onlyDigits));
+                } else {
+                    const normQuery = normalizeText(query);
+                    const tokens = normQuery.split(' ').filter(Boolean);
+                    const exactName = estudiantesIndex.filter(st => st.normNombre === normQuery);
+                    if (exactName.length > 0) {
+                        matches = exactName;
+                    } else {
+                        matches = estudiantesIndex.filter(st =>
+                            tokens.every(tok => st.normNombre.includes(tok))
+                        );
+                    }
+                }
+
+                if (matches.length === 0) {
                     estudianteActivo = null;
                     document.getElementById('student-result-card').classList.add('hidden');
-                    dniFeedback.innerHTML = `No encontramos registros cargados para el DNI <strong>${cleanDni}</strong>. Verificá que esté escrito sin puntos o consultá en Secretaría de la EMJA.`;
+                    dniFeedback.innerHTML = isNumericSearch
+                        ? `No encontramos registros para el DNI <strong>${escapeHtml(onlyDigits)}</strong>. Si tu DNI aún no fue cargado en la planilla, probá buscando por tu <strong>Apellido y Nombre</strong>.`
+                        : `No encontramos estudiantes que coincidan con <strong>${escapeHtml(query)}</strong>. Probá ingresando solo tu apellido o verificá la ortografía.`;
                     dniFeedback.classList.remove('hidden');
                     return;
                 }
 
-                estudianteActivo = encontrado;
-                planMapaActual = encontrado.planId;
-                renderStudentResult(encontrado);
+                if (matches.length === 1) {
+                    selectStudent(matches[0]);
+                    return;
+                }
+
+                // Múltiples coincidencias: mostrar selector interactivo
+                document.getElementById('student-result-card').classList.add('hidden');
+                const shown = matches.slice(0, 45);
+                matchesTitle.textContent = `Encontramos ${matches.length} estudiantes para "${query}"${matches.length > shown.length ? ` (mostrando primeros ${shown.length})` : ''}`;
+                matchesList.innerHTML = shown.map((st, idx) => `
+                    <button type="button" data-match-idx="${idx}" class="student-match-btn text-left p-3.5 rounded-2xl bg-emja-surface hover:bg-sky-50 border border-slate-200 hover:border-emja-blue transition-all cursor-pointer flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="font-display font-bold text-sm text-emja-navy truncate">${escapeHtml(st.nombre)}</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">${st.dni ? `DNI ${escapeHtml(st.dni)} · ` : ''}${st.registros.length} ${st.registros.length === 1 ? 'registro' : 'registros'}</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs text-emja-blue shrink-0"></i>
+                    </button>
+                `).join('');
+
+                matchesList.querySelectorAll('.student-match-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const st = shown[parseInt(btn.dataset.matchIdx, 10)];
+                        if (st) selectStudent(st);
+                    });
+                });
+
+                matchesBox.classList.remove('hidden');
             }
 
             dniForm.addEventListener('submit', (e) => {
                 e.preventDefault();
-                buscarPorDni(dniInput.value);
+                buscarEstudiante(dniInput.value);
             });
 
             document.querySelectorAll('.demo-dni-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    buscarPorDni(btn.dataset.demoDni);
+                    buscarEstudiante(btn.dataset.demoQuery || btn.dataset.demoDni || '');
                 });
+            });
+
+            document.getElementById('close-matches-btn').addEventListener('click', () => {
+                matchesBox.classList.add('hidden');
+                dniInput.value = '';
+                dniInput.focus();
             });
 
             document.getElementById('ver-en-mapa-btn').addEventListener('click', () => {
@@ -1644,19 +2560,579 @@
                 switchEstudiantesTab('mapa');
             });
 
-            document.getElementById('limpiar-estudiante-btn').addEventListener('click', () => {
+            function clearActiveStudent() {
                 estudianteActivo = null;
                 dniInput.value = '';
+                matchesBox.classList.add('hidden');
+                dniFeedback.classList.add('hidden');
                 document.getElementById('student-result-card').classList.add('hidden');
                 renderCorrelatividadesMap(planMapaActual);
+            }
+
+            document.getElementById('limpiar-estudiante-btn').addEventListener('click', clearActiveStudent);
+            document.getElementById('mapa-clear-student-btn').addEventListener('click', clearActiveStudent);
+
+            // =========================================================================
+            // PANEL ADMINISTRADOR: AUTENTICACIÓN, CARGA INDIVIDUAL Y GOOGLE SHEETS
+            // =========================================================================
+            const adminLoginBox = document.getElementById('admin-login-box');
+            const adminDashboard = document.getElementById('admin-dashboard');
+            const adminLoginForm = document.getElementById('admin-login-form');
+            const adminLoginError = document.getElementById('admin-login-error');
+            const adminPassInput = document.getElementById('admin-pass-input');
+            const toggleAdminPassBtn = document.getElementById('toggle-admin-pass-btn');
+
+            function getAdminPassword() {
+                try {
+                    return localStorage.getItem(STORAGE_KEYS.adminPass) || 'emja2026';
+                } catch (_) {
+                    return 'emja2026';
+                }
+            }
+
+            function isAdminLoggedIn() {
+                try {
+                    return sessionStorage.getItem(STORAGE_KEYS.adminSession) === 'true';
+                } catch (_) {
+                    return false;
+                }
+            }
+
+            function setAdminLoggedIn(val) {
+                try {
+                    if (val) sessionStorage.setItem(STORAGE_KEYS.adminSession, 'true');
+                    else sessionStorage.removeItem(STORAGE_KEYS.adminSession);
+                } catch (_) {}
+            }
+
+            function refreshAdminView() {
+                const logged = isAdminLoggedIn();
+                adminLoginBox.classList.toggle('hidden', logged);
+                adminDashboard.classList.toggle('hidden', !logged);
+                if (logged) {
+                    updateAdminStatsUI();
+                    renderManualRecordsTable();
+                    renderSheetSummaryUI();
+                    renderSheetPreviewTable();
+                }
+            }
+
+            toggleAdminPassBtn.addEventListener('click', () => {
+                const isPwd = adminPassInput.type === 'password';
+                adminPassInput.type = isPwd ? 'text' : 'password';
+                toggleAdminPassBtn.innerHTML = isPwd ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
             });
 
-            document.getElementById('mapa-clear-student-btn').addEventListener('click', () => {
-                estudianteActivo = null;
-                dniInput.value = '';
-                document.getElementById('student-result-card').classList.add('hidden');
-                renderCorrelatividadesMap(planMapaActual);
+            adminLoginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                adminLoginError.classList.add('hidden');
+                const user = document.getElementById('admin-user-input').value.trim().toLowerCase();
+                const pass = adminPassInput.value;
+
+                if (user === 'admin' && pass === getAdminPassword()) {
+                    setAdminLoggedIn(true);
+                    adminPassInput.value = '';
+                    refreshAdminView();
+                } else {
+                    adminLoginError.textContent = 'Usuario o contraseña incorrectos. Recordá que la clave inicial es emja2026.';
+                    adminLoginError.classList.remove('hidden');
+                }
             });
+
+            document.getElementById('admin-logout-btn').addEventListener('click', () => {
+                setAdminLoggedIn(false);
+                refreshAdminView();
+            });
+
+            document.getElementById('admin-change-pass-toggle').addEventListener('click', () => {
+                document.getElementById('admin-change-pass-box').classList.toggle('hidden');
+            });
+
+            document.getElementById('admin-change-pass-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const newPass = document.getElementById('admin-new-pass').value.trim();
+                const fb = document.getElementById('admin-pass-feedback');
+                if (newPass.length < 4) return;
+                try {
+                    localStorage.setItem(STORAGE_KEYS.adminPass, newPass);
+                } catch (_) {}
+                document.getElementById('admin-new-pass').value = '';
+                fb.textContent = '¡Contraseña actualizada!';
+                fb.classList.remove('hidden');
+                setTimeout(() => {
+                    fb.classList.add('hidden');
+                    document.getElementById('admin-change-pass-box').classList.add('hidden');
+                }, 2000);
+            });
+
+            // Sub-pestañas del Panel Administrador (Individual vs Masiva)
+            const adminSubtabInd = document.getElementById('admin-subtab-individual');
+            const adminSubtabMas = document.getElementById('admin-subtab-masiva');
+            const adminPanelInd = document.getElementById('admin-panel-individual');
+            const adminPanelMas = document.getElementById('admin-panel-masiva');
+
+            function switchAdminSubtab(sub) {
+                const isInd = sub === 'individual';
+                adminPanelInd.classList.toggle('hidden', !isInd);
+                adminPanelMas.classList.toggle('hidden', isInd);
+
+                if (isInd) {
+                    adminSubtabInd.className = 'px-5 py-2.5 rounded-xl text-sm font-bold bg-emja-navy text-emja-amber shadow cursor-pointer flex items-center gap-2';
+                    adminSubtabMas.className = 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-emja-blue/10 hover:text-emja-blue cursor-pointer flex items-center gap-2';
+                } else {
+                    adminSubtabMas.className = 'px-5 py-2.5 rounded-xl text-sm font-bold bg-emja-navy text-emja-amber shadow cursor-pointer flex items-center gap-2';
+                    adminSubtabInd.className = 'px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-emja-blue/10 hover:text-emja-blue cursor-pointer flex items-center gap-2';
+                    renderSheetSummaryUI();
+                    renderSheetPreviewTable();
+                }
+            }
+
+            adminSubtabInd.addEventListener('click', () => switchAdminSubtab('individual'));
+            adminSubtabMas.addEventListener('click', () => switchAdminSubtab('masiva'));
+
+            function updateAdminStatsUI() {
+                const elEst = document.getElementById('adm-stat-estudiantes');
+                const elSheet = document.getElementById('adm-stat-sheet');
+                const elMan = document.getElementById('adm-stat-manual');
+                if (elEst) elEst.textContent = estudiantesIndex.length.toLocaleString('es-AR');
+                if (elSheet) elSheet.textContent = sheetRecords.length.toLocaleString('es-AR');
+                if (elMan) elMan.textContent = manualRecords.length.toLocaleString('es-AR');
+            }
+
+            function updateAdminDatalists() {
+                const estList = document.getElementById('adm-estudiantes-datalist');
+                const matList = document.getElementById('adm-materias-datalist');
+                if (estList) {
+                    estList.innerHTML = estudiantesIndex
+                        .slice(0, 1200)
+                        .map(st => `<option value="${escapeHtml(st.nombre)}"></option>`)
+                        .join('');
+                }
+                if (matList) {
+                    const materiasSet = new Set();
+                    ofertaAcademica.forEach(p => {
+                        if (p.anios) p.anios.forEach(a => a.materias.forEach(m => materiasSet.add(m.nombre)));
+                    });
+                    [...sheetRecords, ...manualRecords].forEach(r => {
+                        if (r.materia) materiasSet.add(r.materia);
+                    });
+                    matList.innerHTML = Array.from(materiasSet)
+                        .sort((a, b) => a.localeCompare(b, 'es'))
+                        .map(m => `<option value="${escapeHtml(m)}"></option>`)
+                        .join('');
+                }
+            }
+
+            // Carga Individual: Guardar / Editar / Eliminar / Exportar CSV
+            const admSingleForm = document.getElementById('admin-single-form');
+            const admEditIdInput = document.getElementById('adm-edit-id');
+            const admDniInput = document.getElementById('adm-dni');
+            const admNombreInput = document.getElementById('adm-nombre');
+            const admMateriaInput = document.getElementById('adm-materia');
+            const admCalifInput = document.getElementById('adm-calificacion');
+            const admAnioInput = document.getElementById('adm-anio');
+            const admSubmitBtn = document.getElementById('adm-submit-btn');
+            const admCancelEditBtn = document.getElementById('adm-cancel-edit-btn');
+            const admFormTitle = document.getElementById('adm-form-title');
+            const admSingleFeedback = document.getElementById('adm-single-feedback');
+            const admManualFilter = document.getElementById('adm-manual-filter');
+
+            function showSingleFeedback(msg, isError = false) {
+                admSingleFeedback.textContent = msg;
+                admSingleFeedback.className = isError
+                    ? 'p-3 rounded-xl text-xs font-bold bg-red-50 border border-red-200 text-red-700'
+                    : 'p-3 rounded-xl text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-800';
+                admSingleFeedback.classList.remove('hidden');
+            }
+
+            function resetSingleForm() {
+                admEditIdInput.value = '';
+                admDniInput.value = '';
+                admNombreInput.value = '';
+                admMateriaInput.value = '';
+                admCalifInput.value = '';
+                admAnioInput.value = String(new Date().getFullYear());
+                admFormTitle.innerHTML = '<i class="fa-solid fa-plus-circle text-emja-blue"></i><span>Cargar calificación de estudiante</span>';
+                admSubmitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>Guardar Calificación</span>';
+                admCancelEditBtn.classList.add('hidden');
+            }
+
+            admCancelEditBtn.addEventListener('click', () => {
+                resetSingleForm();
+                admSingleFeedback.classList.add('hidden');
+            });
+
+            admSingleForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const dni = cleanDniStr(admDniInput.value);
+                const nombre = admNombreInput.value.trim();
+                const materia = admMateriaInput.value.trim();
+                const calificacion = admCalifInput.value.trim();
+                const anio = String(admAnioInput.value ?? '').trim();
+
+                if (!nombre || !materia || !anio) {
+                    showSingleFeedback('Completá los campos obligatorios: Apellido y Nombre, Materia y Año.', true);
+                    return;
+                }
+
+                const editId = admEditIdInput.value;
+                if (editId) {
+                    const idx = manualRecords.findIndex(r => r.id === editId);
+                    if (idx !== -1) {
+                        manualRecords[idx] = {
+                            ...manualRecords[idx],
+                            dni,
+                            nombre,
+                            materia,
+                            calificacion,
+                            anio
+                        };
+                    }
+                    showSingleFeedback(`Calificación actualizada correctamente para ${nombre} (${materia} · ${anio}).`);
+                } else {
+                    manualRecords.unshift({
+                        id: 'manual-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                        dni,
+                        nombre,
+                        materia,
+                        calificacion,
+                        anio,
+                        docente: '',
+                        folio: '',
+                        fuente: 'manual'
+                    });
+                    showSingleFeedback(`Calificación guardada correctamente para ${nombre} (${materia} · ${anio}). Ya está disponible en el buscador de estudiantes.`);
+                }
+
+                saveManualRecordsToStorage();
+                rebuildStudentsIndex();
+                renderManualRecordsTable();
+                resetSingleForm();
+            });
+
+            function renderManualRecordsTable() {
+                const tbody = document.getElementById('adm-manual-tbody');
+                if (!tbody) return;
+                const q = normalizeText(admManualFilter ? admManualFilter.value : '');
+                const filtered = manualRecords.filter(r => {
+                    if (!q) return true;
+                    return normalizeText(`${r.dni} ${r.nombre} ${r.materia} ${r.anio}`).includes(q);
+                });
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="py-6 px-4 text-center text-slate-400 text-xs">
+                                ${manualRecords.length === 0
+                                    ? 'Todavía no cargaste calificaciones de forma individual. Usá el formulario de arriba para agregar la primera.'
+                                    : 'No hay calificaciones manuales que coincidan con el filtro.'}
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map(r => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(r.dni || '—')}</td>
+                        <td class="py-2.5 px-3.5 font-semibold text-emja-navy">${escapeHtml(r.nombre)}</td>
+                        <td class="py-2.5 px-3.5 text-slate-700">${escapeHtml(r.materia)}</td>
+                        <td class="py-2.5 px-3.5 text-center font-bold text-emja-blue">${escapeHtml(r.calificacion || 'Sin nota')}</td>
+                        <td class="py-2.5 px-3.5 text-center font-mono text-xs text-slate-600">${escapeHtml(r.anio || '—')}</td>
+                        <td class="py-2.5 px-3.5 text-right whitespace-nowrap space-x-1">
+                            <button type="button" data-view-id="${escapeHtml(r.id)}" title="Ver en buscador de estudiantes" class="adm-view-btn px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-emja-blue text-xs font-bold cursor-pointer">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button type="button" data-edit-id="${escapeHtml(r.id)}" title="Editar" class="adm-edit-btn px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold cursor-pointer">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button" data-del-id="${escapeHtml(r.id)}" title="Eliminar" class="adm-del-btn px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold cursor-pointer">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                tbody.querySelectorAll('.adm-view-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const rec = manualRecords.find(r => r.id === btn.dataset.viewId);
+                        if (!rec) return;
+                        switchEstudiantesTab('notas');
+                        buscarEstudiante(rec.dni || rec.nombre);
+                    });
+                });
+
+                tbody.querySelectorAll('.adm-edit-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const rec = manualRecords.find(r => r.id === btn.dataset.editId);
+                        if (!rec) return;
+                        admEditIdInput.value = rec.id;
+                        admDniInput.value = rec.dni || '';
+                        admNombreInput.value = rec.nombre || '';
+                        admMateriaInput.value = rec.materia || '';
+                        admCalifInput.value = rec.calificacion || '';
+                        admAnioInput.value = rec.anio || '';
+                        admFormTitle.innerHTML = '<i class="fa-solid fa-pen-to-square text-emja-gold"></i><span>Editando calificación</span>';
+                        admSubmitBtn.innerHTML = '<i class="fa-solid fa-check"></i><span>Actualizar Calificación</span>';
+                        admCancelEditBtn.classList.remove('hidden');
+                        admSingleForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    });
+                });
+
+                tbody.querySelectorAll('.adm-del-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        manualRecords = manualRecords.filter(r => r.id !== btn.dataset.delId);
+                        saveManualRecordsToStorage();
+                        rebuildStudentsIndex();
+                        renderManualRecordsTable();
+                    });
+                });
+            }
+
+            if (admManualFilter) {
+                admManualFilter.addEventListener('input', renderManualRecordsTable);
+            }
+
+            document.getElementById('adm-export-csv-btn').addEventListener('click', () => {
+                if (manualRecords.length === 0) {
+                    showSingleFeedback('No hay calificaciones manuales para exportar todavía.', true);
+                    return;
+                }
+                const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+                const header = ['DNI', 'APELLIDO Y NOMBRE', 'MATERIA', 'CALIFICACION', 'AÑO'];
+                const lines = [header.map(csvEscape).join(',')];
+                manualRecords.forEach(r => {
+                    lines.push([r.dni, r.nombre, r.materia, r.calificacion, r.anio].map(csvEscape).join(','));
+                });
+                const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `notas-manuales-emja-${new Date().toISOString().slice(0, 10)}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+
+            document.getElementById('adm-clear-manual-btn').addEventListener('click', () => {
+                if (manualRecords.length === 0) return;
+                if (!window.confirm(`¿Querés eliminar las ${manualRecords.length} calificaciones cargadas manualmente en este navegador? (Las de Google Sheets no se ven afectadas).`)) return;
+                manualRecords = [];
+                saveManualRecordsToStorage();
+                rebuildStudentsIndex();
+                renderManualRecordsTable();
+                showSingleFeedback('Se eliminaron las calificaciones manuales locales.');
+            });
+
+            // Carga Masiva desde Google Sheets y CSV local
+            const admSheetForm = document.getElementById('admin-sheet-form');
+            const admSheetUrlInput = document.getElementById('adm-sheet-url');
+            const admOpenSheetLink = document.getElementById('adm-open-sheet-link');
+            const admSyncSheetBtn = document.getElementById('adm-sync-sheet-btn');
+            const admSheetFeedback = document.getElementById('adm-sheet-feedback');
+            const admSheetPreviewFilter = document.getElementById('adm-sheet-preview-filter');
+
+            function showSheetFeedback(msg, isError = false) {
+                if (!admSheetFeedback) return;
+                admSheetFeedback.textContent = msg;
+                admSheetFeedback.className = isError
+                    ? 'p-3.5 rounded-xl text-xs font-semibold bg-red-50 border border-red-200 text-red-700'
+                    : 'p-3.5 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800';
+                admSheetFeedback.classList.remove('hidden');
+            }
+
+            function renderSheetSummaryUI() {
+                const lastSyncEl = document.getElementById('adm-sheet-last-sync');
+                const badgesEl = document.getElementById('adm-sheet-columns-badges');
+                if (!lastSyncEl || !badgesEl) return;
+
+                if (sheetMeta.lastSync) {
+                    lastSyncEl.textContent = `Última sincronización: ${sheetMeta.lastSync} · ${sheetRecords.length.toLocaleString('es-AR')} registros`;
+                } else {
+                    lastSyncEl.textContent = sheetMeta.status === 'loading' ? 'Sincronizando...' : 'Sin sincronizar';
+                }
+
+                const dm = sheetMeta.detectedMap || {};
+                const checks = [
+                    { label: 'DNI', ok: dm.dni >= 0, optionalNote: 'pendiente en planilla (se detectará automáticamente al agregarla)' },
+                    { label: 'Apellido y Nombre', ok: dm.nombre >= 0 },
+                    { label: 'Materia', ok: dm.materia >= 0 },
+                    { label: 'Calificación', ok: dm.calificacion >= 0 },
+                    { label: 'Año', ok: dm.anio >= 0 },
+                    { label: 'Docente', ok: dm.docente >= 0 },
+                    { label: 'Folio', ok: dm.folio >= 0 }
+                ];
+
+                badgesEl.innerHTML = checks.map(c => {
+                    if (c.ok) {
+                        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold"><i class="fa-solid fa-check"></i> ${c.label}</span>`;
+                    }
+                    if (c.optionalNote) {
+                        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold"><i class="fa-solid fa-clock"></i> ${c.label}: ${c.optionalNote}</span>`;
+                    }
+                    return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-500 text-[11px] font-semibold">${c.label} (no detectada)</span>`;
+                }).join('');
+            }
+
+            function renderSheetPreviewTable() {
+                const tbody = document.getElementById('adm-sheet-preview-tbody');
+                const noteEl = document.getElementById('adm-sheet-preview-note');
+                if (!tbody) return;
+
+                const q = normalizeText(admSheetPreviewFilter ? admSheetPreviewFilter.value : '');
+                const filtered = sheetRecords.filter(r => {
+                    if (!q) return true;
+                    return normalizeText(`${r.dni} ${r.nombre} ${r.materia} ${r.docente} ${r.anio}`).includes(q);
+                });
+
+                const slice = filtered.slice(0, 25);
+                if (slice.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-6 px-4 text-center text-slate-400">No hay registros de planilla para mostrar.</td></tr>`;
+                    if (noteEl) noteEl.textContent = '';
+                    return;
+                }
+
+                tbody.innerHTML = slice.map(r => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-3.5 font-mono text-slate-500">${escapeHtml(r.dni || '—')}</td>
+                        <td class="py-2 px-3.5 font-semibold text-emja-navy">${escapeHtml(r.nombre)}</td>
+                        <td class="py-2 px-3.5 text-slate-700">${escapeHtml(r.materia)}</td>
+                        <td class="py-2 px-3.5 text-center font-bold text-emja-blue">${escapeHtml(r.calificacion || '—')}</td>
+                        <td class="py-2 px-3.5 text-slate-500">${escapeHtml(r.docente || '—')}</td>
+                        <td class="py-2 px-3.5 text-center font-mono text-slate-600">${escapeHtml(r.anio || '—')}</td>
+                    </tr>
+                `).join('');
+
+                if (noteEl) {
+                    noteEl.textContent = `Mostrando ${slice.length} de ${filtered.length.toLocaleString('es-AR')} registros${q ? ' filtrados' : ' importados de la hoja de cálculo'}.`;
+                }
+            }
+
+            if (admSheetPreviewFilter) {
+                admSheetPreviewFilter.addEventListener('input', renderSheetPreviewTable);
+            }
+
+            async function syncFromGoogleSheet(url, showFeedbackInAdmin = false) {
+                sheetMeta.status = 'loading';
+                sheetMeta.url = url;
+                updateDbStatusUI();
+
+                if (admSyncSheetBtn) {
+                    admSyncSheetBtn.disabled = true;
+                    admSyncSheetBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Sincronizando...</span>';
+                }
+
+                try {
+                    const result = await fetchGoogleSheetData(url);
+                    sheetRecords = result.records;
+                    sheetMeta = {
+                        url,
+                        headers: result.headers,
+                        detectedMap: result.detectedMap,
+                        lastSync: new Date().toLocaleString('es-AR'),
+                        status: 'ok',
+                        error: null
+                    };
+                    saveSheetUrl(url);
+                    if (admOpenSheetLink) admOpenSheetLink.href = url;
+                    rebuildStudentsIndex();
+                    renderSheetSummaryUI();
+                    renderSheetPreviewTable();
+
+                    if (showFeedbackInAdmin) {
+                        const dniNotice = result.detectedMap.dni >= 0
+                            ? 'Columna DNI detectada y activa.'
+                            : 'La planilla aún no tiene columna DNI: los estudiantes pueden buscar por Apellido y Nombre.';
+                        showSheetFeedback(`¡Sincronización exitosa! Se importaron ${sheetRecords.length.toLocaleString('es-AR')} calificaciones (${estudiantesIndex.length.toLocaleString('es-AR')} estudiantes). ${dniNotice}`);
+                    }
+                } catch (err) {
+                    sheetMeta.status = 'error';
+                    sheetMeta.error = err.message || 'Error al cargar la hoja de cálculo.';
+                    updateDbStatusUI();
+                    renderSheetSummaryUI();
+                    if (showFeedbackInAdmin) {
+                        showSheetFeedback(sheetMeta.error, true);
+                    }
+                } finally {
+                    if (admSyncSheetBtn) {
+                        admSyncSheetBtn.disabled = false;
+                        admSyncSheetBtn.innerHTML = '<i class="fa-solid fa-rotate"></i><span>Importar / Sincronizar</span>';
+                    }
+                }
+            }
+
+            admSheetForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const url = admSheetUrlInput.value.trim();
+                if (!url) return;
+                syncFromGoogleSheet(url, true);
+            });
+
+            document.getElementById('adm-reset-sheet-url-btn').addEventListener('click', () => {
+                admSheetUrlInput.value = DEFAULT_SHEET_URL;
+                if (admOpenSheetLink) admOpenSheetLink.href = DEFAULT_SHEET_URL;
+                syncFromGoogleSheet(DEFAULT_SHEET_URL, true);
+            });
+
+            document.getElementById('adm-csv-file').addEventListener('change', (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const matrix = parseCSV(String(reader.result || ''));
+                    const result = buildRecordsFromMatrix(matrix, 'sheet');
+                    sheetRecords = result.records;
+                    sheetMeta = {
+                        url: `Archivo local: ${file.name}`,
+                        headers: result.headers,
+                        detectedMap: result.detectedMap,
+                        lastSync: new Date().toLocaleString('es-AR'),
+                        status: 'ok',
+                        error: null
+                    };
+                    rebuildStudentsIndex();
+                    renderSheetSummaryUI();
+                    renderSheetPreviewTable();
+                    showSheetFeedback(`Archivo "${file.name}" importado: ${sheetRecords.length.toLocaleString('es-AR')} registros cargados.`);
+                };
+                reader.readAsText(file, 'utf-8');
+                e.target.value = '';
+            });
+
+            // Inicialización de datos al cargar la página
+            loadManualRecordsFromStorage();
+            const initialSheetUrl = getSavedSheetUrl();
+            if (admSheetUrlInput) admSheetUrlInput.value = initialSheetUrl;
+            if (admOpenSheetLink) admOpenSheetLink.href = initialSheetUrl;
+            rebuildStudentsIndex();
+            syncFromGoogleSheet(initialSheetUrl, false);
+
+            // Activar vista exclusiva de Administrador únicamente en la ruta /admin
+            if (isAdminRoute) {
+                document.title = 'EMJA | Acceso Administrador';
+                ['inicio', 'oferta', 'inscripciones', 'institucional', 'novedades', 'contacto'].forEach(secId => {
+                    const sec = document.getElementById(secId);
+                    if (sec) sec.classList.add('hidden');
+                });
+                // Redirigir enlaces de anclaje del header/footer al sitio público "/"
+                document.querySelectorAll('header a[href^="#"], footer a[href^="#"]').forEach(link => {
+                    const hash = link.getAttribute('href');
+                    if (hash && hash !== '#') {
+                        link.setAttribute('href', '/' + hash);
+                    }
+                });
+                const adminTopbar = document.getElementById('admin-route-topbar');
+                if (adminTopbar) {
+                    adminTopbar.classList.remove('hidden');
+                    adminTopbar.classList.add('flex');
+                }
+                if (tabBtnAdmin) {
+                    tabBtnAdmin.classList.remove('hidden');
+                    tabBtnAdmin.classList.add('flex');
+                }
+                switchEstudiantesTab('admin');
+            }
 
             // Renderizado del Mapa Interactivo de Correlatividades con Líneas SVG
             function renderCorrelatividadesMap(planId) {
@@ -1676,14 +3152,11 @@
 
                 const banner = document.getElementById('mapa-student-banner');
                 const bannerText = document.getElementById('mapa-student-banner-text');
-                if (estudianteActivo && estudianteActivo.planId === planId) {
+                if (estudianteActivo) {
                     banner.classList.remove('hidden');
                     banner.classList.add('flex');
-                    bannerText.innerHTML = `Visualizando trayectoria de <strong>${estudianteActivo.nombre}</strong> (DNI ${estudianteActivo.dni} · ${estudianteActivo.especialidad})`;
-                } else if (estudianteActivo && estudianteActivo.planId !== planId) {
-                    banner.classList.remove('hidden');
-                    banner.classList.add('flex');
-                    bannerText.innerHTML = `Estudiante cargado: <strong>${estudianteActivo.nombre}</strong> pertenece a otro plan. Estás explorando la estructura general de <strong>${plan.titulo}</strong>.`;
+                    const dniPart = estudianteActivo.dni ? `DNI ${escapeHtml(estudianteActivo.dni)} · ` : '';
+                    bannerText.innerHTML = `Visualizando trayectoria de <strong>${escapeHtml(estudianteActivo.nombre)}</strong> (${dniPart}${escapeHtml(plan.titulo)})`;
                 } else {
                     banner.classList.add('hidden');
                     banner.classList.remove('flex');
@@ -1704,10 +3177,10 @@
 
                         if (info.status === 'aprobada') {
                             cardClasses = 'bg-emerald-50 border-emerald-400 text-emerald-950 shadow-xs';
-                            statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 mt-1.5"><i class="fa-solid fa-circle-check"></i> Aprobada (${info.registro.nota})</span>`;
+                            statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 mt-1.5"><i class="fa-solid fa-circle-check"></i> Aprobada (${escapeHtml(info.registro.nota)})</span>`;
                         } else if (info.status === 'cursando') {
                             cardClasses = 'bg-amber-50 border-amber-400 text-amber-950 shadow-xs';
-                            statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 mt-1.5"><i class="fa-solid fa-clock"></i> En curso</span>`;
+                            statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 mt-1.5"><i class="fa-solid fa-clock"></i> En curso / Sin nota</span>`;
                         } else if (info.status === 'habilitada') {
                             cardClasses = 'bg-sky-50 border-emja-sky ring-2 ring-emja-sky/25 text-emja-navy shadow-sm';
                             statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-emja-blue mt-1.5"><i class="fa-solid fa-unlock"></i> Habilitada para cursar</span>`;
