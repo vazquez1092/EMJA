@@ -1791,27 +1791,51 @@
                     return { estado: 'Sin calificar', statusKey: 'cursando', numeric: null, display: '—' };
                 }
                 const norm = normalizeText(text);
-                if (norm.startsWith('APROB') || norm.startsWith('PROM') || norm === 'EQUIV' || norm.startsWith('EQUIVAL')) {
-                    return { estado: 'Aprobada', statusKey: 'aprobada', numeric: null, display: text };
+                if (norm === 'S/C' || norm === 'SC' || norm === 'SIN CALIFICAR' || norm.includes('SIN NOTAS') || norm.startsWith('COMPLETAR PLANILLA')) {
+                    return { estado: 'Sin calificar', statusKey: 'cursando', numeric: null, display: text.toUpperCase() };
                 }
-                if (norm.startsWith('DESAP') || norm.startsWith('REPROB') || norm === 'LIBRE' || norm === 'AUSENTE') {
-                    return { estado: 'Desaprobada', statusKey: 'desaprobada', numeric: null, display: text };
+                if (norm === 'APROBADO' || norm === 'APROBADA') {
+                    return { estado: 'Aprobada', statusKey: 'aprobada', numeric: null, display: 'APROBADO' };
                 }
-                if (norm.includes('CURSO') || norm.includes('CURSANDO')) {
+                if (norm.startsWith('APROB') || norm.startsWith('PROM') || norm === 'EQUIV' || norm.startsWith('EQUIVAL') || norm === 'MB') {
+                    return { estado: 'Aprobada', statusKey: 'aprobada', numeric: null, display: norm.startsWith('APROB') ? 'APROBADO' : text.toUpperCase() };
+                }
+                if (norm.includes('RECURSA')) {
+                    return { estado: 'Recursa', statusKey: 'desaprobada', numeric: null, display: text.toUpperCase() };
+                }
+                if (norm === 'LIBRE' || norm.includes('RINDE LIBRE')) {
+                    return { estado: 'Libre', statusKey: 'desaprobada', numeric: null, display: text.toUpperCase() };
+                }
+                if (norm.startsWith('DESAP') || norm.startsWith('REPROB') || norm === 'AUSENTE') {
+                    return { estado: 'Desaprobada', statusKey: 'desaprobada', numeric: null, display: text.toUpperCase() };
+                }
+                if (norm.startsWith('NO CORRESPONDE')) {
+                    return { estado: 'No corresponde', statusKey: 'observacion', numeric: null, display: text.toUpperCase() };
+                }
+                if (norm.includes('HORAS BAJADAS') || norm.includes('NO SE CUBRIERON')) {
+                    return { estado: 'Sin dictado', statusKey: 'observacion', numeric: null, display: text.toUpperCase() };
+                }
+                if (norm.includes('EN CURSO') || norm === 'CURSANDO') {
                     return { estado: 'En curso', statusKey: 'cursando', numeric: null, display: 'En curso' };
                 }
-                const num = parseFloat(text.replace(',', '.'));
-                if (!Number.isNaN(num)) {
-                    if (num >= 7 && num <= 10) {
-                        return { estado: 'Aprobada', statusKey: 'aprobada', numeric: num, display: text };
-                    }
-                    if (num >= 0 && num < 7) {
-                        return { estado: 'Desaprobada', statusKey: 'desaprobada', numeric: num, display: text };
-                    }
-                    // Valores fuera de escala estándar (p.ej. error de tipeo en planilla)
-                    return { estado: 'Registrada', statusKey: 'aprobada', numeric: null, display: text };
+                if (norm.includes('CURSA') || norm.includes('CURSO') || norm.includes('CAMBIO') || norm === 'OYENTE') {
+                    return { estado: 'Observación', statusKey: 'observacion', numeric: null, display: text.toUpperCase() };
                 }
-                return { estado: 'Registrada', statusKey: 'cursando', numeric: null, display: text };
+                const numMatch = text.match(/^\s*(\d+(?:[.,]\d+)?)/);
+                if (numMatch) {
+                    const num = parseFloat(numMatch[1].replace(',', '.'));
+                    if (!Number.isNaN(num)) {
+                        if (num >= 7 && num <= 10) {
+                            return { estado: 'Aprobada', statusKey: 'aprobada', numeric: num, display: text };
+                        }
+                        if (num >= 0 && num < 7) {
+                            return { estado: 'Desaprobada', statusKey: 'desaprobada', numeric: num, display: text };
+                        }
+                        // Valores fuera de escala estándar (p.ej. error de tipeo en planilla)
+                        return { estado: 'Registrada', statusKey: 'observacion', numeric: null, display: text };
+                    }
+                }
+                return { estado: 'Observación', statusKey: 'observacion', numeric: null, display: text.toUpperCase() };
             }
 
             function extractLevelFromSubject(normName) {
@@ -2055,66 +2079,71 @@
                 return { sheetId, gid };
             }
 
-            // Descarga Google Sheet vía GViz CSV (CORS) con respaldo automático JSONP
+            // Descarga Google Sheet vía /export?format=csv (conserva notas escritas como APROBADO/RECURSA en columnas mixtas) con respaldo GViz/JSONP
             async function fetchGoogleSheetData(sheetUrl) {
                 const parsed = parseGoogleSheetUrl(sheetUrl);
                 if (!parsed) {
                     throw new Error('El enlace no parece ser una hoja de cálculo válida de Google Sheets (debe contener /spreadsheets/d/ID).');
                 }
                 const gidParam = parsed.gid ? `&gid=${parsed.gid}` : '';
-                const csvUrl = `https://docs.google.com/spreadsheets/d/${parsed.sheetId}/gviz/tq?tqx=out:csv${gidParam}`;
+                const exportCsvUrl = `https://docs.google.com/spreadsheets/d/${parsed.sheetId}/export?format=csv${gidParam}`;
+                const gvizCsvUrl = `https://docs.google.com/spreadsheets/d/${parsed.sheetId}/gviz/tq?tqx=out:csv${gidParam}`;
 
-                try {
-                    const resp = await fetch(csvUrl, { mode: 'cors', cache: 'no-store' });
-                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-                    const csvText = await resp.text();
-                    if (csvText.trim().startsWith('<!DOCTYPE html') || csvText.trim().startsWith('<html')) {
-                        throw new Error('La hoja requiere permisos de lectura pública ("Cualquier persona con el enlace").');
-                    }
-                    const matrix = parseCSV(csvText);
-                    return buildRecordsFromMatrix(matrix, 'sheet');
-                } catch (fetchErr) {
-                    // Respaldo JSONP (útil si el navegador restringe CORS o se abre por file://)
-                    return await new Promise((resolve, reject) => {
-                        const cbName = 'emjaGvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-                        const script = document.createElement('script');
-                        const timeoutId = setTimeout(() => {
-                            cleanup();
-                            reject(new Error('No se pudo conectar con Google Sheets. Verificá que el enlace esté compartido como público de lectura.'));
-                        }, 15000);
-
-                        function cleanup() {
-                            clearTimeout(timeoutId);
-                            delete window[cbName];
-                            if (script.parentNode) script.parentNode.removeChild(script);
+                for (const urlCandidate of [exportCsvUrl, gvizCsvUrl]) {
+                    try {
+                        const resp = await fetch(urlCandidate, { mode: 'cors', cache: 'no-store' });
+                        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                        const csvText = await resp.text();
+                        if (csvText.trim().startsWith('<!DOCTYPE html') || csvText.trim().startsWith('<html')) {
+                            throw new Error('La hoja requiere permisos de lectura pública ("Cualquier persona con el enlace").');
                         }
-
-                        window[cbName] = (json) => {
-                            cleanup();
-                            try {
-                                if (!json || !json.table) throw new Error('Respuesta inesperada de Google Sheets.');
-                                const headers = (json.table.cols || []).map(c => c.label || '');
-                                const rows = [headers];
-                                (json.table.rows || []).forEach(r => {
-                                    rows.push((r.c || []).map(cell => {
-                                        if (!cell || cell.v === null || cell.v === undefined) return '';
-                                        return cell.f !== undefined && cell.f !== null ? String(cell.f) : String(cell.v);
-                                    }));
-                                });
-                                resolve(buildRecordsFromMatrix(rows, 'sheet'));
-                            } catch (e) {
-                                reject(e);
-                            }
-                        };
-
-                        script.onerror = () => {
-                            cleanup();
-                            reject(new Error('Error de red al consultar Google Sheets. Verificá tu conexión y los permisos del enlace.'));
-                        };
-                        script.src = `https://docs.google.com/spreadsheets/d/${parsed.sheetId}/gviz/tq?tqx=responseHandler:${cbName}${gidParam}`;
-                        document.head.appendChild(script);
-                    });
+                        const matrix = parseCSV(csvText);
+                        return buildRecordsFromMatrix(matrix, 'sheet');
+                    } catch (_) {
+                        // Intentar siguiente método
+                    }
                 }
+
+                // Respaldo JSONP (útil si el navegador restringe CORS o se abre por file://)
+                return await new Promise((resolve, reject) => {
+                    const cbName = 'emjaGvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                    const script = document.createElement('script');
+                    const timeoutId = setTimeout(() => {
+                        cleanup();
+                        reject(new Error('No se pudo conectar con Google Sheets. Verificá que el enlace esté compartido como público de lectura.'));
+                    }, 15000);
+
+                    function cleanup() {
+                        clearTimeout(timeoutId);
+                        delete window[cbName];
+                        if (script.parentNode) script.parentNode.removeChild(script);
+                    }
+
+                    window[cbName] = (json) => {
+                        cleanup();
+                        try {
+                            if (!json || !json.table) throw new Error('Respuesta inesperada de Google Sheets.');
+                            const headers = (json.table.cols || []).map(c => c.label || '');
+                            const rows = [headers];
+                            (json.table.rows || []).forEach(r => {
+                                rows.push((r.c || []).map(cell => {
+                                    if (!cell || cell.v === null || cell.v === undefined) return '';
+                                    return cell.f !== undefined && cell.f !== null ? String(cell.f) : String(cell.v);
+                                }));
+                            });
+                            resolve(buildRecordsFromMatrix(rows, 'sheet'));
+                        } catch (e) {
+                            reject(e);
+                        }
+                    };
+
+                    script.onerror = () => {
+                        cleanup();
+                        reject(new Error('Error de red al consultar Google Sheets. Verificá tu conexión y los permisos del enlace.'));
+                    };
+                    script.src = `https://docs.google.com/spreadsheets/d/${parsed.sheetId}/gviz/tq?tqx=responseHandler:${cbName}${gidParam}`;
+                    document.head.appendChild(script);
+                });
             }
 
             // Reconstruye el índice unificado de estudiantes (Planilla + Carga Manual)
@@ -2266,7 +2295,7 @@
                         const code = r.code || mapSubjectToPlanCode(r.materia, planId);
                         if (!code) return;
                         const gradeInfo = classifyGrade(r.calificacion ?? r.nota);
-                        if (gradeInfo.statusKey === 'desaprobada') return;
+                        if (gradeInfo.statusKey === 'desaprobada' || gradeInfo.statusKey === 'observacion') return;
                         const prev = registrosMap[code];
                         // Priorizar Aprobada por sobre cursando si el estudiante cursó la materia más de una vez
                         if (!prev || gradeInfo.statusKey === 'aprobada') {
@@ -2411,11 +2440,16 @@
                     let notaHtml = `<span class="text-slate-400 font-semibold">—</span>`;
 
                     if (g.statusKey === 'aprobada') {
+                        const notaSize = g.numeric !== null ? 'text-base' : 'text-xs tracking-wide';
                         badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold"><i class="fa-solid fa-circle-check"></i> ${escapeHtml(g.estado)}</span>`;
-                        notaHtml = `<span class="font-display font-extrabold text-emerald-700 text-base">${escapeHtml(g.display)}</span>`;
+                        notaHtml = `<span class="font-display font-extrabold text-emerald-700 ${notaSize}">${escapeHtml(g.display)}</span>`;
                     } else if (g.statusKey === 'desaprobada') {
+                        const notaSize = g.numeric !== null ? 'text-base' : 'text-xs tracking-wide';
                         badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 text-red-700 text-xs font-bold"><i class="fa-solid fa-circle-xmark"></i> ${escapeHtml(g.estado)}</span>`;
-                        notaHtml = `<span class="font-display font-extrabold text-red-700 text-base">${escapeHtml(g.display)}</span>`;
+                        notaHtml = `<span class="font-display font-extrabold text-red-700 ${notaSize}">${escapeHtml(g.display)}</span>`;
+                    } else if (g.statusKey === 'observacion') {
+                        badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold"><i class="fa-solid fa-circle-info"></i> ${escapeHtml(g.estado)}</span>`;
+                        notaHtml = `<span class="text-xs font-semibold text-slate-600">${escapeHtml(g.display)}</span>`;
                     } else {
                         badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold"><i class="fa-solid fa-clock"></i> ${escapeHtml(g.estado)}</span>`;
                         notaHtml = `<span class="text-xs font-semibold text-amber-700">${escapeHtml(g.display)}</span>`;
